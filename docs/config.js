@@ -8,4 +8,4 @@
  *           当前地址为 Cloudflare 受阻后启用的 localhost.run 临时公网隧道；如隧道更换，需更新此值并重新发布 Pages。
  *           这里只放公开地址，不放管理员密码、模型密钥、Cookie 或微信凭据。
  */
-window.DEAR_PORTAL_CONFIG = Object.freeze({ apiBase: "https://192c34c522acbe.app.lhr.life" });
+window.DEAR_PORTAL_CONFIG = Object.freeze({ apiBase: "https://91cd6fb1bee5ea.app.lhr.life" });
