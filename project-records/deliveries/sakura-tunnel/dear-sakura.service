@@ -1,0 +1,20 @@
+[Unit]
+Description=Dear backend public HTTPS via SakuraFrp (dedicated dear_backend tunnel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/dear/sakura
+EnvironmentFile=%h/dear/config/sakura.env
+ExecStart=%h/dear/bin/frpc-sakura --disable_log_color -n
+Restart=always
+RestartSec=5
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=append:%h/dear/logs/sakura-frpc.log
+StandardError=append:%h/dear/logs/sakura-frpc.log
+
+[Install]
+WantedBy=default.target

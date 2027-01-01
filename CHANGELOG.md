@@ -6,6 +6,12 @@ The format is based on Keep a Changelog, and versioning is currently maintained 
 
 ## [Unreleased]
 
+### Changed — 公网后端迁至 SakuraFrp（2027-01-01）
+- 新增账户内专属 SakuraFrp 隧道 `dear_backend`（ID `30370374`，节点 `[BETA]济南三线PLUS6`，HTTPS 公网端口 `33760`）并绑定 `api.u143125.nyat.app`；部署主机新增用户级 `dear-sakura.service`，运行官方 Linux `frpc`，转发到回环 `127.0.0.1:8080`，系统证书由节点加载并有效。访问令牌仅存部署主机权限 `0600` 的环境文件与本机服务私有配置，不进入仓库、日志或公开页面。
+- `docs/config.js` 的 `apiBase` 改为 `https://api.u143125.nyat.app:33760`，提交 `32db03c` 推送 `main` 后 GitHub Pages 部署成功；旧匿名 `dear-public-tunnel.service` 已停用并设为 disabled。Windows 上原有樱花 `dsh` 隧道未修改，Dear 由部署主机独立 `frpc` 承载。
+- 隐私说明升级为 v1.2：将第三方传输方更新为 SakuraFrp（樱花穿透），说明公网 TLS 终止于其边缘、可能接触元数据/传输内容、不等同端到端加密、无永久 SLA；旧 v1.1 与匿名隧道记录保留为历史，不再是当前事实。
+- 新增 `project-records/deliveries/sakura-tunnel/verify_public_sakura.py`：不忽略 TLS 错误，从真实 GitHub Pages 经樱花端点完成 22 项真实 Chromium 检查——注册、登录、OpenClaw 只读未连接、无假二维码、会话存储、退出、隐私 v1.2，以及公网后台真实管理员登录/总览/退出；随机公网测试账号已退出。证据与边界见该目录 `REPORT.md` 和 `public_sakura_result.txt`。
+
 ### Added — 公网发布与 GitHub Pages（2027-01-01）
 - 将《夜航》正式版与交付记录推送到公开仓库 `XuShan0425/Dear` 的 `main`（首个发布提交 `d0d798f`）；GitHub Actions「Deploy static portal to GitHub Pages」构建和部署成功，Pages 以 workflow 模式启用并强制 HTTPS：<https://xushan0425.github.io/Dear/>。
 - 新增公网后端链路：用户级 `dear-public-tunnel.service` 用 localhost.run 免费 SSH 反向隧道把公网 HTTPS 转到部署主机的 `127.0.0.1:8080`；`docs/config.js` 配置该公网 API 地址，后端默认精确 CORS 允许 GitHub Pages 源。Cloudflare Quick Tunnel 尝试返回 429，相关失败配置仅留本地证据、未启用。

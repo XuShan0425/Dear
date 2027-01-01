@@ -1,0 +1,24 @@
+PASS 1 GitHub Pages 首页标题 
+PASS 2 公开站封面动效到达终态 
+PASS 3 Pages 指向 SakuraFrp HTTPS 端点 https://api.u143125.nyat.app:33760
+PASS 4 跨域门户加载且只渲染一张登录卡 
+PASS 5 GitHub Pages 到樱花后端真实跨域注册成功 
+PASS 6 GitHub Pages 到樱花后端真实跨域登录成功 
+PASS 7 真实只读状态显示 OpenClaw 尚未接入/未连接 
+PASS 8 不渲染假二维码或生成码按钮 
+PASS 9 门户只在当前标签页保留会话令牌 
+PASS 10 密码不出现在页面文本或浏览器存储 
+PASS 11 无脚本异常或网络失败 [][]
+API_FLOW [('POST', 200, 'register'), ('POST', 200, 'login'), ('GET', 200, 'wechat')]
+PASS 12 真实跨域注册请求200 
+PASS 13 真实跨域登录请求200 
+PASS 14 真实跨域 OpenClaw 只读状态请求200 
+PASS 15 退出清理标签页令牌且回到登录态 
+PASS 16 公开隐私页为 v1.2 并披露 SakuraFrp 
+PASS 17 仅内存取得部署主机管理员配置 
+PASS 18 公网后台登录页经有效 HTTPS 证书加载 
+PASS 19 公网后台真实登录成功并显示总览 
+PASS 20 后台口令不进入页面文本或脚本存储 
+PASS 21 公网后台全程无脚本异常或网络失败 [][]
+PASS 22 公网后台退出回到登录页 
+SAKURA_PUBLIC_OK 22 checks; test account sakurapub_1514498fafe2 logged_out
