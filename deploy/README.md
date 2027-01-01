@@ -2,7 +2,7 @@
 
 本手册给实际运维者使用：把 Dear Python 进程放在回环地址，由 Caddy 终止 HTTPS，把正式《夜航》官网放在站点根路径，把旧聊天应用留在 `/app/`，用 systemd 监管进程并备份 SQLite。它不替代仓库根目录的 [README](../README.md) 与后台内的只读状态说明。
 
-> **已验证与未验证：** 仓库模板在 Windows 真实子进程、模拟上游与临时库上验证过配置校验、备份恢复和 HTTP 生命周期；当前部署主机另用用户级 systemd + 自签 Caddy，并在真实 Chromium 实测。2027-01-01 起公网试用采用 **GitHub Pages 静态官网 + localhost.run 免费临时 HTTPS 隧道**，不是下文这套长期 VPS/Caddy 拓扑。本文的 `/opt/dear`、`/etc/dear`、`dear` 系统用户模板尚未在全新 Linux VPS 上逐条执行；自有域名长期公网部署仍应使用本节模板并补齐防护。
+> **已验证与未验证：** 仓库模板在 Windows 真实子进程、模拟上游与临时库上验证过配置校验、备份恢复和 HTTP 生命周期；当前部署主机另用用户级 systemd + 自签 Caddy，并在真实 Chromium 实测。2027-01-01 起公网试用采用 **GitHub Pages 静态官网 + SakuraFrp（樱花穿透）HTTPS 隧道**，不是下文这套长期 VPS/Caddy 拓扑。本文的 `/opt/dear`、`/etc/dear`、`dear` 系统用户模板尚未在全新 Linux VPS 上逐条执行；自有域名长期公网部署仍应使用本节模板并补齐防护。
 
 ## 1. 拓扑与边界
 
@@ -110,6 +110,6 @@ DNS/端口未通时自动证书会失败，这是外部前提。后端不做 TLS
 ## 8. 当前试用机差异与限制
 
 - 部署主机（192.168.0.115）采用 `tong` 用户级 systemd + linger，代码 `/home/tong/dear/app`、配置 `/home/tong/dear/config/dear.env`、数据 `/home/tong/dear/data`；Caddy 自签 LAN HTTPS `:8443`。模型是主机上的 llama.cpp + Qwen2.5-1.5B-Instruct Q4_K_M，仅验证链路，不代表正式模型质量与安全评测。
-- 公网静态官网是 GitHub Actions 部署的 Pages（`docs/`）；当前公网 API 隧道是用户级 `dear-public-tunnel.service`，从远端 SSH `-R 80:localhost:8080 nokey@localhost.run`，日志写到部署日志目录。前端 `docs/config.js` 写固定临时子域；重启后若 URL 改变必须更新并重发 Pages。隧道属第三方免费服务，可能接触传输内容，不等同端到端 TLS；不保证 SLA/固定域名/日志政策。
+- 公网静态官网是 GitHub Actions 部署的 Pages（`docs/`）；当前公网 API 是 SakuraFrp（樱花穿透）账户内专属 TCP 隧道 `dear_backend`，部署主机的用户级 `dear-sakura.service` 运行官方 Linux `frpc`，把节点的 HTTPS 流量转到回环 `127.0.0.1:8080`，并加载 `*.u143125.nyat.app` 的节点证书。前端 `docs/config.js` 写当前固定入口 `https://api.u143125.nyat.app:33760`；若重建隧道、换节点/端口或域名，必须同步更新并重发 Pages。访问令牌只在部署主机 `~/dear/config/sakura.env`（0600）或 Windows 服务私有配置中，不入库。隧道由第三方承载，可能接触传输内容，公网 TLS 终止于其边缘，不等同端到端加密；流量额度、节点、可用性与日志政策不保证永久 SLA。旧匿名 `dear-public-tunnel.service` 已停用。
 - OpenClaw 未安装/未连接，没有真实微信授权、入站消息或发送验证。界面中的 Gateway 步骤只是官方流程说明；Dear 后端不接收微信消息。
 - 尚未完成自有公网域名/长期可信后端证书、WAF、登录限流与管理员审计、用户侧删除/导出和正式供应商决策。当前公开试用已有合成测试账号/风险事件（见发布记录），上线前请备份、审阅并清除不应公开的数据。

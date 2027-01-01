@@ -5,7 +5,7 @@
  * 它不负责什么：不存放任何密钥、令牌、账号或微信凭据；不读取 URL 参数、localStorage 或远程配置。
  * 对外暴露什么：window.DEAR_PORTAL_CONFIG（已冻结的只读对象）。
  * 当前发布：官网是 GitHub Pages 纯静态站；账号与 OpenClaw 只读状态由下面这个 HTTPS 后端提供。
- *           当前地址为 Cloudflare 受阻后启用的 localhost.run 临时公网隧道；如隧道更换，需更新此值并重新发布 Pages。
+ *           当前地址是 SakuraFrp（樱花穿透）的公网 HTTPS 隧道；如隧道更换，需更新此值并重新发布 Pages。
  *           这里只放公开地址，不放管理员密码、模型密钥、Cookie 或微信凭据。
  */
-window.DEAR_PORTAL_CONFIG = Object.freeze({ apiBase: "https://08d2b50c49e688.app.lhr.life" });
+window.DEAR_PORTAL_CONFIG = Object.freeze({ apiBase: "https://api.u143125.nyat.app:33760" });

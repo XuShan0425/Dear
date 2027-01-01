@@ -36,7 +36,7 @@
         <span class="pn-orbit-note">NO SILENT CLOUD</span>
       </div>
       <div class="pn-meta">
-        <span><b>版本</b> 1.1</span>
+        <span><b>版本</b> 1.2</span>
         <span><b>更新</b> 2027-01-01</span>
         <span><b>适用</b> GitHub Pages 公网试用 · 临时 HTTPS 后端</span>
         <span class="pn-meta-live"><i aria-hidden="true"></i> 本说明不含追踪脚本</span>
@@ -91,11 +91,11 @@
         <article class="pn-chapter" id="scope">
           <header class="pn-chapter-head"><span class="pn-chapter-num">01</span><div><p class="pn-micro">SCOPE / 适用范围</p><h2>这份说明管什么</h2></div></header>
           <div class="pn-prose">
-            <p class="pn-lead">这份说明适用于 Dear 小墨的本部署：GitHub Pages 上的静态官网与隐私页、经 localhost.run 临时 HTTPS 隧道访问的 Dear 后端、后端保存的官网账号与会话、可能启用的 Dear 后端对话，以及官网对 OpenClaw 微信通道的只读状态展示。</p>
+            <p class="pn-lead">这份说明适用于 Dear 小墨的本部署：GitHub Pages 上的静态官网与隐私页、经 SakuraFrp（樱花穿透）第三方 HTTPS 隧道访问的 Dear 后端、后端保存的官网账号与会话、可能启用的 Dear 后端对话，以及官网对 OpenClaw 微信通道的只读状态展示。</p>
             <p>它<strong>不</strong>等于腾讯、微信、OpenClaw 或任何模型、工具供应商的隐私政策。当消息进入 OpenClaw 或远程模型后，处理它的是部署者选择的那些服务，适用其各自的条款与配置；Dear 无法替它们承诺删除期限，也无法看到它们到底保留了什么。</p>
             <div class="pn-status-note" role="note">
               <span class="pn-status-mark" aria-hidden="true">!</span>
-              <div><b>现状先行：</b>官网静态页由 GitHub Pages 托管，账号与状态请求经 localhost.run 的免费临时隧道到达部署主机；模型是运行在那台主机上的试用小模型。这是公网试用，不是永久生产服务。OpenClaw 微信通道<strong>尚未部署、未连接</strong>；下文关于微信的内容说明当前软件边界与将来独立接入后的情形，不代表微信已经可用。</div>
+              <div><b>现状先行：</b>官网静态页由 GitHub Pages 托管，账号与状态请求从浏览器直接发往 SakuraFrp（樱花穿透）的公网 HTTPS 隧道，由其转发到部署主机上的 Dear 后端；模型是运行在那台主机上的试用小模型。这是公网试用，不是永久生产服务。OpenClaw 微信通道<strong>尚未部署、未连接</strong>；下文关于微信的内容说明当前软件边界与将来独立接入后的情形，不代表微信已经可用。</div>
             </div>
           </div>
         </article>
@@ -160,11 +160,11 @@
               <table class="pn-table">
                 <thead><tr><th>数据／场景</th><th>可能接触的一方</th><th>边界</th></tr></thead>
                 <tbody>
-                  <tr><td data-label="数据／场景"><b>Dear 官网账号与登录</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、部署主机运维者；传输经临时隧道服务 localhost.run</td><td data-label="边界">后端可用注册信息与摘要校验登录。后台可见用户名、ID、注册时间、活跃会话与到期时间，不展示明文密码或原始会话令牌。能登录部署主机的运维者仍可能接触 SQLite。</td></tr>
-                  <tr><td data-label="数据／场景"><b>Dear 对话与风险摘要</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、部署主机上的模型；公网调用还经 localhost.run 隧道</td><td data-label="边界">当前试用小模型在部署主机上；如果改用远程模型，消息内容会交给该模型供应商。管理员页面只看风险摘要，不展示完整正文，数据库本身仍有正文。</td></tr>
+                  <tr><td data-label="数据／场景"><b>Dear 官网账号与登录</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、部署主机运维者；传输经第三方隧道 SakuraFrp（樱花穿透）</td><td data-label="边界">后端可用注册信息与摘要校验登录。后台可见用户名、ID、注册时间、活跃会话与到期时间，不展示明文密码或原始会话令牌。能登录部署主机的运维者仍可能接触 SQLite。</td></tr>
+                  <tr><td data-label="数据／场景"><b>Dear 对话与风险摘要</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、部署主机上的模型；公网调用还经 SakuraFrp 隧道</td><td data-label="边界">当前试用小模型在部署主机上；如果改用远程模型，消息内容会交给该模型供应商。管理员页面只看风险摘要，不展示完整正文，数据库本身仍有正文。</td></tr>
                   <tr><td data-label="数据／场景"><b>启用后的微信私聊</b></td><td data-label="可能接触的一方">腾讯／微信生态、OpenClaw 部署者、其配置的模型与工具</td><td data-label="边界">消息必经微信平台和 OpenClaw Gateway，可能离开本机；由这些服务按其条款与配置处理，Dear 不控制其留存。当前未部署，所以此路径尚未发生。</td></tr>
                   <tr><td data-label="数据／场景"><b>静态官网访问</b></td><td data-label="可能接触的一方">GitHub Pages／GitHub</td><td data-label="边界">浏览首页、隐私页和静态样式只向 GitHub 请求；GitHub 会按其规则记录 IP、时间、路径、User-Agent 等常规网络元数据。页面不加载远程字体、广告、分析或追踪脚本。</td></tr>
-                  <tr><td data-label="数据／场景"><b>公网注册、登录与状态请求</b></td><td data-label="可能接触的一方">GitHub Pages 只提供静态前端；localhost.run 免费隧道；Dear 后端与部署主机</td><td data-label="边界">这些请求从浏览器直接发往临时隧道地址，不经过 GitHub Pages 的服务器端代码。Tunnel 转发到部署主机，第三方隧道可能接触传输中的账号名、提交的密码、会话令牌、请求正文与连接元数据，并可能按其规则留存运行日志；不要把它当作端到端加密。</td></tr>
+                  <tr><td data-label="数据／场景"><b>公网注册、登录与状态请求</b></td><td data-label="可能接触的一方">GitHub Pages 只提供静态前端；SakuraFrp（樱花穿透）第三方隧道；Dear 后端与部署主机</td><td data-label="边界">这些请求从浏览器直接发往樱花隧道的公网 HTTPS 地址，不经过 GitHub Pages 的服务器端代码。SakuraFrp 边缘与转发链路可能接触传输中的账号名、提交的密码、会话令牌、请求正文与连接元数据，并可能按其规则留存运行日志；不要把它当作端到端加密。</td></tr>
                 </tbody>
               </table>
             </div>
@@ -186,11 +186,11 @@
                   <tr><td data-label="数据"><b>风险事件</b></td><td data-label="位置与当前期限">Dear SQLite：类别、最多 80 字摘要、状态、创建／跟进时间与跟进人；没有自动过期。</td><td data-label="退出／删除">「标记已跟进」不删除；删除亦须人工处理。近 7 天高风险统计会读取这些事件。</td></tr>
                   <tr><td data-label="数据"><b>OpenClaw 凭据与会话</b></td><td data-label="位置与当前期限">在 OpenClaw 自己的状态目录、存储、模型／工具中；期限由部署者及其供应商配置决定。本机当前不存在。</td><td data-label="退出／删除">Dear 的退出按钮管不到它；须在 OpenClaw 环境停用／注销授权并按模型供应商规则处理。</td></tr>
                   <tr><td data-label="数据"><b>部署主机备份与日志</b></td><td data-label="位置与当前期限">若启用备份，SQLite 快照默认保留最近 14 份，文件未加密，受部署主机权限保护。访问／服务日志按主机轮转策略。</td><td data-label="退出／删除">备份可能晚于实时库删除而继续存在，须管理员轮换或人工清除；第三方日志联系对应托管方。</td></tr>
-                  <tr><td data-label="数据"><b>公网隧道侧记录</b></td><td data-label="位置与当前期限">localhost.run 免费隧道可能按其政策记录连接元数据、请求时间与经其边缘转发的信息；保留位置与期限不由 Dear 控制，也未经本试用核验。</td><td data-label="退出／删除">Dear 没有其日志的删除权限，需联系对应服务方并依其规则处理。免费隧道地址与可用性不作保证。</td></tr>
+                  <tr><td data-label="数据"><b>公网隧道侧记录</b></td><td data-label="位置与当前期限">SakuraFrp（樱花穿透）第三方隧道可能按其政策记录连接元数据、请求时间与经其边缘转发的信息；保留位置与期限不由 Dear 控制，也未经本试用核验。</td><td data-label="退出／删除">Dear 没有其日志的删除权限，需联系对应服务方并依其规则处理。第三方隧道地址、流量额度与可用性不作保证。</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="pn-small">人工删除通常无法立即抹去仍在有效期内的备份；可以要求管理员一并处理。OpenClaw、腾讯、GitHub、localhost.run 或模型供应商处的副本，Dear 管理员也无权替你删除。</p>
+            <p class="pn-small">人工删除通常无法立即抹去仍在有效期内的备份；可以要求管理员一并处理。OpenClaw、腾讯、GitHub、SakuraFrp 或模型供应商处的副本，Dear 管理员也无权替你删除。</p>
           </div>
         </article>
 
@@ -200,7 +200,7 @@
             <ul class="pn-facts">
               <li><b>先确认再开口。</b>本部署是公开可访问的试用，不是生产承诺。请勿填写身份证号、银行信息、详细住址等敏感资料；不要用其他重要账号的相同密码。</li>
               <li><b>你可以提出的请求。</b>联系本部署管理员，请求查询、更正或删除 Dear 官网账号相关记录，或撤回会话。管理员可能需要核对账号控制权后再处理；目前没有在线自助入口。</li>
-              <li><b>传输安全边界。</b>静态官网站点由 GitHub Pages 的 HTTPS 提供；后端 API 经 localhost.run 的免费临时 HTTPS 隧道转发。第三方隧道可能终止并接触传输内容，不等同端到端加密，且免费层无可用性、固定域名或日志保留保证。当前也没有专为该公网试用配置的 WAF、登录限流或容量保障；长期上线应换成自控域名、可信后端托管和相应防护。没有系统能承诺绝对安全。</li>
+              <li><b>传输安全边界。</b>静态官网站点由 GitHub Pages 的 HTTPS 提供；后端 API 经 SakuraFrp（樱花穿透）的第三方 HTTPS 隧道转发。公网 HTTPS 由隧道服务提供证书并终止于其边缘，第三方可能接触传输内容，不等同端到端加密；隧道地址、流量额度与可用性由服务方规则决定，不作永久或固定 SLA 保证。当前也没有专为该公网试用配置的 WAF、登录限流或容量保障；长期上线应换成自控域名、可信后端托管和相应防护。没有系统能承诺绝对安全。</li>
               <li><b>未成年人。</b>若你是未成年人，请在理解本说明并使用服务前告知可信任的监护人；遇到紧急或重大安全事项，应优先寻求现实中的成年人、专业人员与紧急援助。</li>
             </ul>
             <div class="pn-emergency"><b>请记住：</b>「已标记跟进」只是后台状态，不是救援已完成；小墨是 AI，不是真人、不是心理医生。危险时刻请直接联系现实中的可信任之人或专业紧急服务。</div>

@@ -9,7 +9,7 @@
 - 真实门户：官网第 07 页 `#account`，`docs/assets/portal.js` 处理注册、登录、刷新恢复、单会话退出与只读 OpenClaw 状态。普通账号只通过 Bearer 令牌保存在当前标签页 `sessionStorage`；密码不写浏览器存储。
 - 新瑞士国际主义运营台：`admin.html` + `docs/assets/admin.css`、`admin.js`。黑白与信号橙，桌面/手机均无页面横溢。包含总览、风险巡检、用户、会话、OpenClaw。管理员登录 Cookie 为 HttpOnly/SameSite Strict，Secure 由 `COOKIE_SECURE` 控制。
 - Python 标准库 + SQLite 后端：`server.py`、`backend/`。旧陪伴聊天应用仍在根目录 `index.html`，保留现有聊天、记忆、风险初筛与 v1.1 agent；它不再是经 Caddy 对外时的官网入口。
-- 公网试用：GitHub Pages 发布 `docs/` 静态文件，`docs/config.js` 把门户 API 指向 localhost.run 临时 HTTPS 隧道；隧道转发到部署主机的 127.0.0.1:8080。Pages 自身不能运行 Python/SQLite，不能从这里登录后台；后台是隧道域名的 `/admin.html`。
+- 公网试用：GitHub Pages 发布 `docs/` 静态文件，`docs/config.js` 把门户 API 指向 SakuraFrp（樱花穿透）HTTPS 隧道 `https://api.u143125.nyat.app:33760`；部署主机的用户级 `dear-sakura.service` 运行官方 Linux `frpc`，把账户内 `dear_backend` 隧道转发到 127.0.0.1:8080。Pages 自身不能运行 Python/SQLite，不能从这里登录后台；后台是樱花隧道的 `/admin.html`。
 
 ## 2. 微信技术服务流：OpenClaw，不是公众号自动回复
 
@@ -114,12 +114,12 @@ PYTHONUTF8=1 python -m unittest discover -s tests -t . -v
 ## 7. 部署与当前边界
 
 - 公网静态官网：<https://xushan0425.github.io/Dear/>，隐私 <https://xushan0425.github.io/Dear/privacy.html>（GitHub Pages HTTPS；`docs/config.js` 指向临时后端）。
-- 临时公网后端与后台：<https://192c34c522acbe.app.lhr.life/admin.html>。这是 localhost.run 免费 SSH 隧道的随机会话子域，服务重启/回收后可能改变；没有自有域名、SLA、WAF 或登录限流。后端仍在本机回环监听，经 tunnel 转发。
+- 公网后端与后台：<https://api.u143125.nyat.app:33760/admin.html>。公网 HTTPS 由 SakuraFrp 节点提供证书并转到部署主机的 `dear-sakura.service`（官方 `frpc`），再到回环 127.0.0.1:8080；Windows 本机已装的樱花客户端只保留原有 dsh，不承载 Dear。该地址由樱花账户隧道固定而非每次随机会话生成，但仍是第三方平台承载，额度、节点与可用性受其规则和部署主机在线状态约束，不是自有域名或永久 SLA；后端仍无 WAF 或登录限流。旧 `dear-public-tunnel.service`（localhost.run）已停用。
 - 局域网入口：<https://192.168.0.115:8443/>（LAN、自签证书）。官网根 `/`，隐私 `/privacy.html`，后台 `/admin.html`，旧应用 `/app/`。实际为用户级 systemd/linger。
 - 试用模型：本机 llama.cpp + Qwen2.5-1.5B-Instruct Q4_K_M；仅链路测试，不是正式质量或安全评测。远程模型会把内容交给供应商。
 - Dear 服务端保存账号、会话、对话、风险摘要与只读状态观测；管理员/主机运维在授权范围内可见数据。没有用户自助删除/导出或正式留存到期；退出/解绑不自动删除。备份为同机未加密副本，需要另行保护。
 - OpenClaw 与真实微信消息流未安装、未连接、未收发实测。微信若启用，消息必经腾讯及 OpenClaw 配置的模型/工具；不能宣称“云端完全不可见”。
-- 当前没有登录限流/锁定、管理员操作审计、正式公网压测。已开源静态托管并提供临时公网访问，但不代表永久生产的能力、容量或合规承诺。公网账号/状态请求经第三方隧道；详见 docs/privacy.html。
+- 当前没有登录限流/锁定、管理员操作审计、正式公网压测。已开源静态托管并通过 SakuraFrp 提供公网访问，但不代表永久生产的能力、容量或合规承诺。公网账号/状态请求经 SakuraFrp 第三方隧道，TLS 终止于其边缘；详见 docs/privacy.html v1.2。
 
 ## 8. 二次开发入口
 
