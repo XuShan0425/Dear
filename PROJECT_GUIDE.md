@@ -1,6 +1,6 @@
 # Dear 项目介绍与使用启动教程
 
-本文介绍如何使用户、主理人与开发者查看并运行当前版本。Dear 是面向休学、迷茫、焦虑青少年的“平行时空同龄挚友”AI 对话产品；主 agent 仍是核心资产，当前视觉正式方向为《夜航》：从玄紫夜色、柿子橙接话到破晓杏的真实门户。
+本文介绍如何让用户、主理人与开发者查看并运行当前版本。Dear 是面向休学、迷茫、焦虑青少年的“平行时空同龄挚友”AI 对话产品；主 agent 仍是核心资产，当前视觉正式方向为《夜航》：从玄紫夜色、柿子橙接话到破晓杏的真实门户。
 
 ## 1. 当前组成
 
@@ -9,6 +9,7 @@
 - 真实门户：官网第 07 页 `#account`，`docs/assets/portal.js` 处理注册、登录、刷新恢复、单会话退出与只读 OpenClaw 状态。普通账号只通过 Bearer 令牌保存在当前标签页 `sessionStorage`；密码不写浏览器存储。
 - 新瑞士国际主义运营台：`admin.html` + `docs/assets/admin.css`、`admin.js`。黑白与信号橙，桌面/手机均无页面横溢。包含总览、风险巡检、用户、会话、OpenClaw。管理员登录 Cookie 为 HttpOnly/SameSite Strict，Secure 由 `COOKIE_SECURE` 控制。
 - Python 标准库 + SQLite 后端：`server.py`、`backend/`。旧陪伴聊天应用仍在根目录 `index.html`，保留现有聊天、记忆、风险初筛与 v1.1 agent；它不再是经 Caddy 对外时的官网入口。
+- 公网试用：GitHub Pages 发布 `docs/` 静态文件，`docs/config.js` 把门户 API 指向 localhost.run 临时 HTTPS 隧道；隧道转发到部署主机的 127.0.0.1:8080。Pages 自身不能运行 Python/SQLite，不能从这里登录后台；后台是隧道域名的 `/admin.html`。
 
 ## 2. 微信技术服务流：OpenClaw，不是公众号自动回复
 
@@ -18,7 +19,7 @@
 2. 部署者在运行 OpenClaw Gateway 的机器安装、启用腾讯维护的插件，并在同一台机器发起官方登录流程，由本人手机扫码确认。网页不生成二维码，也不接收或保存腾讯授权凭据。
 3. 通道就绪后，微信侧会话、发送接收与模型/工具配置由 OpenClaw 管理；Dear 只读部署主机的就绪证据并诚实展示，不自动启动扫码、不发送微信消息、不读取 OpenClaw 凭据。
 
-当前局域网试用机没有安装/检测到 `openclaw` CLI，微信插件未连接。官网与后台实际显示“OpenClaw 微信服务尚未接入 / CLI NOT FOUND / 未连接”，不显示假二维码；微信消息不会进入 Dear 的 SQLite。真实微信授权与收发尚未验收。OpenClaw 官方文档：<https://docs.openclaw.ai/channels/wechat>。
+当前试用部署主机（局域网与临时公网隧道指向同一处）没有安装/检测到 `openclaw` CLI，微信插件未连接。官网与后台实际显示“OpenClaw 微信服务尚未接入 / CLI NOT FOUND / 未连接”，不显示假二维码；微信消息不会进入 Dear 的 SQLite。真实微信授权与收发尚未验收。OpenClaw 官方文档：<https://docs.openclaw.ai/channels/wechat>。
 
 旧微信公众号自动回复、回调与二维码实现已停止作为对外流程并归档在 `project-records/design-archive/legacy-backend-wechat/`。旧 `/api/wechat/callback`、`/api/wechat/qr` 等路径返回 410；生产环境填写任何旧 `WECHAT_*` 变量会被配置校验拒绝。历史表中可能仍有旧测试数据，不用于新流程。
 
@@ -112,11 +113,13 @@ PYTHONUTF8=1 python -m unittest discover -s tests -t . -v
 
 ## 7. 部署与当前边界
 
-- 试用机：<https://192.168.0.115:8443/>（LAN、自签证书）。官网根 `/`，隐私 `/privacy.html`，后台 `/admin.html`，旧应用 `/app/`。实际为用户级 systemd/linger；没有公网域名或可信公共证书。
+- 公网静态官网：<https://xushan0425.github.io/Dear/>，隐私 <https://xushan0425.github.io/Dear/privacy.html>（GitHub Pages HTTPS；`docs/config.js` 指向临时后端）。
+- 临时公网后端与后台：<https://192c34c522acbe.app.lhr.life/admin.html>。这是 localhost.run 免费 SSH 隧道的随机会话子域，服务重启/回收后可能改变；没有自有域名、SLA、WAF 或登录限流。后端仍在本机回环监听，经 tunnel 转发。
+- 局域网入口：<https://192.168.0.115:8443/>（LAN、自签证书）。官网根 `/`，隐私 `/privacy.html`，后台 `/admin.html`，旧应用 `/app/`。实际为用户级 systemd/linger。
 - 试用模型：本机 llama.cpp + Qwen2.5-1.5B-Instruct Q4_K_M；仅链路测试，不是正式质量或安全评测。远程模型会把内容交给供应商。
 - Dear 服务端保存账号、会话、对话、风险摘要与只读状态观测；管理员/主机运维在授权范围内可见数据。没有用户自助删除/导出或正式留存到期；退出/解绑不自动删除。备份为同机未加密副本，需要另行保护。
 - OpenClaw 与真实微信消息流未安装、未连接、未收发实测。微信若启用，消息必经腾讯及 OpenClaw 配置的模型/工具；不能宣称“云端完全不可见”。
-- 当前没有登录限流/锁定、管理员操作审计、正式公网压测。开发/试用状态不代表已公网生产上线。
+- 当前没有登录限流/锁定、管理员操作审计、正式公网压测。已开源静态托管并提供临时公网访问，但不代表永久生产的能力、容量或合规承诺。公网账号/状态请求经第三方隧道；详见 docs/privacy.html。
 
 ## 8. 二次开发入口
 

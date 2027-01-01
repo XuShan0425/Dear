@@ -2,7 +2,9 @@
 
 Dear 是面向休学、迷茫、焦虑青少年的「平行时空同龄 AI 朋友」。主 agent 的 v1 固定人格、风格、安全与输出层保留原意；v1.1 在其后追加动态场景与安全策略提示，绝不把陪伴写成老师、医生或标准答案机器。
 
-> 当前默认官网为第三案《夜航 / NOCTURNE》正式定稿。旧首页与另外两案只保留在 `project-records/design-archive/`，不在公开站点发布目录，也没有选稿入口。本轮正式交付记录见 [《夜航》发布验收报告](project-records/deliveries/final-nocturne/REPORT.md)。
+> 当前默认官网为第三案《夜航 / NOCTURNE》正式定稿。旧首页与另外两案只保留在 `project-records/design-archive/`，不在公开站点发布目录，也没有选稿入口。正式交付记录见 [《夜航》发布验收报告](project-records/deliveries/final-nocturne/REPORT.md)，公网发布与边界见 [公网发布记录](project-records/deliveries/public-launch/REPORT.md)。
+>
+> **公开试用入口（2027-01-01）：** 静态官网与隐私页在 GitHub Pages：<https://xushan0425.github.io/Dear/>（`/privacy.html`）。真实注册、登录、OpenClaw 只读状态由 `docs/config.js` 指向的临时 HTTPS 后端 `https://192c34c522acbe.app.lhr.life`，后台在 <https://192c34c522acbe.app.lhr.life/admin.html>。这是 localhost.run 免费隧道，不是永久生产域名；重启后若子域变化，须更新 `docs/config.js` 并重发 Pages。
 
 ## 当前产品链路
 
@@ -68,7 +70,7 @@ Dear 的 `/api/wechat/callback`、旧 `/api/portal/wechat/qr*` 与 `/unbind` 已
 - 后台只读汇总用户/会话数量；风险巡检仅展示高风险短摘要及元数据，用于人工提醒与标记跟进，不提供诊断或紧急救援服务，也不能替代现实专业支持。
 - 登录、退出与删除不是同一件事：退出只撤销 Dear 会话；OpenClaw 授权由它自己的运行环境管理；目前没有用户侧自助删除或导出，退出/全部下线不会删除账号、对话或风险记录。
 - 远程模型会把所选对话内容交给模型供应商；当前试用实例的网页对话由部署主机上的小型本地模型处理。实际第三方模型、腾讯及 OpenClaw 的留存范围须以真实配置为准；不能承诺「云端完全看不见」。
-- LAN 试用采用内部 CA HTTPS，只适合受控验收；公网使用需可信证书和正式域名。没有遥测、广告脚本、远程字体或第三方 CDN。
+- 公网试用中，GitHub Pages 只托管静态前端并可见常规访问元数据；账号与状态请求从浏览器发往 localhost.run 临时 HTTPS 隧道，再到部署主机。免费隧道可能接触传输内容、无可用性/固定域名承诺；不要把它理解为端到端加密。 LAN 试用仍用内部 CA HTTPS。页面没有遥测、广告脚本、远程字体或第三方 CDN。
 
 正式说明以 [docs/privacy.html](docs/privacy.html) 为准。旧阶段开发文档仍在 `project-records/development/` 仅作历史记录，其中公众号绑定、专属码与回调内容不再是当前产品链路。
 
@@ -81,7 +83,7 @@ node --check docs/assets/deck.js && node --check docs/assets/portal.js && node -
 
 后端单测使用隔离临时 SQLite 与本地 mock；不消耗真实模型额度、不访问外部平台。本轮实际浏览器验收不是离线 mock：脚本 [verify_release.py](project-records/deliveries/final-nocturne/verify_release.py) 通过 HTTPS 驱动真实 Chromium 桌面与手机、真实后端账号、真实 SQLite 与后台，共 147 项通过，结果见 [release_qa_result.txt](project-records/deliveries/final-nocturne/release_qa_result.txt)。
 
-桌面/手机截图与脚本留痕位于 `project-records/deliveries/final-nocturne/`；这些是验收证据，不随官网公开目录发布。后台/门户秘密不写入脚本或记录，验收用随机测试账号与测试事件保留在试用库，全部其余测试账号会话已通过后台 API 撤销；示例中出现的自伤文字是人为安全回归输入，不是真实用户事件。
+桌面/手机截图与脚本留痕位于 `project-records/deliveries/final-nocturne/`；这些是验收证据，不随官网公开目录发布。公网另由 [verify_public_github.py](project-records/deliveries/public-launch/verify_public_github.py) 从真实 GitHub Pages 经临时隧道完成 16 项注册/登录/退出/隐私检查，结果见 [public_github_result.txt](project-records/deliveries/public-launch/public_github_result.txt)。后台/门户秘密不写入脚本或记录，验收用随机测试账号与测试事件保留在试用库，全部其余测试账号会话已通过后台 API 撤销；示例中出现的自伤文字是人为安全回归输入，不是真实用户事件。
 
 ## 代码结构
 
@@ -100,7 +102,7 @@ node --check docs/assets/deck.js && node --check docs/assets/portal.js && node -
 
 ## 部署与边界
 
-- Linux VPS 模板：`deploy/README.md`。当前验收实例在 `192.168.0.115` 的 LAN HTTPS `https://192.168.0.115:8443`，由用户态 systemd + Caddy + llama.cpp 试用模型运行；试用根证书与脚本在交付目录，不包含私钥。
-- 真实 OpenClaw Gateway、官方微信插件安装/扫码/消息往返 **尚未在本轮环境完成或验证**；门户与后台已如实显示未接入。
-- 正式公网部署仍需可信证书、域名/防火墙、真实模型供应商评估、备份恢复演练与容量安全测试；无自助删号导出、无管理员操作审计等边界已列于发布报告。
-- 仓库未执行 Git commit / push。
+- Linux VPS 模板：`deploy/README.md`。部署主机仍是 `192.168.0.115` 的用户级 systemd + Caddy LAN HTTPS `https://192.168.0.115:8443` + llama.cpp 试用模型；根证书与脚本不含私钥。
+- 公网现在是 **GitHub Pages 静态官网 + localhost.run 免费临时 SSH 反向隧道（用户级 `dear-public-tunnel.service`）**，不是永久生产：隧道无 SLA、子域可能轮换，后端没有 WAF/登录限流/管理员操作审计；正式长期上线应使用自控域名、稳定 HTTPS 后端、边缘防护与正式模型供应商评测。
+- 真实 OpenClaw Gateway、官方微信插件安装/扫码/消息往返 **仍未完成或验证**；门户与后台如实显示未接入，没有真实微信流量。
+- 已按 GitHub 公网发布请求 commit（`d0d798f` 为《夜航》正式版），工作树后续新增公网验收记录见当前 `git log`。远程 `origin/main` 为 https://github.com/XuShan0425/Dear。

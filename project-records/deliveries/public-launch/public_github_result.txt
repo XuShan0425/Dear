@@ -1,0 +1,18 @@
+PASS 1 GitHub Pages 首页标题 
+PASS 2 封面动画结束可见 
+PASS 3 Pages 指向公网 HTTPS API https://192c34c522acbe.app.lhr.life
+PASS 4 Pages 账号面板跨域配置已加载 
+PASS 5 GitHub Pages 真实跨域注册成功 
+PASS 6 GitHub Pages 真实跨域登录成功 
+PASS 7 OpenClaw 只读状态渲染为未连接 
+PASS 8 不生成微信二维码 
+PASS 9 只保留当前标签页令牌 
+PASS 10 无脚本异常或网络失败 [][]
+API_FLOW [('POST', 200, 'register'), ('POST', 200, 'login'), ('GET', 200, 'wechat')]
+PASS 11 实际跨域注册请求200 
+PASS 12 实际跨域登录请求200 
+PASS 13 实际跨域OpenClaw状态请求200 
+PASS 14 退出清理标签页令牌 
+PASS 15 GitHub Pages 隐私页200 
+PASS 16 隐私页说明 OpenClaw 独立通道 
+PUBLIC_GITHUB_OK 16 checks; test account ghpub_114337c305a5

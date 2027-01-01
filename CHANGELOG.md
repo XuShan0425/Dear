@@ -6,6 +6,12 @@ The format is based on Keep a Changelog, and versioning is currently maintained 
 
 ## [Unreleased]
 
+### Added — 公网发布与 GitHub Pages（2027-01-01）
+- 将《夜航》正式版与交付记录推送到公开仓库 `XuShan0425/Dear` 的 `main`（首个发布提交 `d0d798f`）；GitHub Actions「Deploy static portal to GitHub Pages」构建和部署成功，Pages 以 workflow 模式启用并强制 HTTPS：<https://xushan0425.github.io/Dear/>。
+- 新增公网后端链路：用户级 `dear-public-tunnel.service` 用 localhost.run 免费 SSH 反向隧道把公网 HTTPS 转到部署主机的 `127.0.0.1:8080`；`docs/config.js` 配置该公网 API 地址，后端默认精确 CORS 允许 GitHub Pages 源。Cloudflare Quick Tunnel 尝试返回 429，相关失败配置仅留本地证据、未启用。
+- 新增 `project-records/deliveries/public-launch/verify_public_github.py`：真实 Chromium 从 GitHub Pages 完成跨域注册、登录、OpenClaw 只读状态、无二维码、标签页令牌、退出、隐私页等 16 项检查通过；`_public_motion_check.py` 实测 Pages 动画终态可达。证据、报告与部署单元文件见该目录。
+- 隐私说明升级为 v1.1（2027-01-01）：明确区分 GitHub Pages 静态访问、localhost.run 第三方隧道可见边界、Dear 后端 SQLite 与部署主机模型；更新适用部署、保存与安全限制，不沿用「局域网/云端完全看不见/端到端加密」等不实表述。
+
 ### Added — 《夜航》正式发布与 OpenClaw 方向（2026-12-31）
 - 将《夜航》从视觉提案提升为正式官网 `docs/index.html`：玄紫深夜 → 柿子橙接话 → 破晓杏真实门户，七页渐进叙事；去除了提案编号、选稿入口和旧公众号二维码/绑定步骤。旧版官网与另两套提案仅归档在 `project-records/design-archive/`，不进入公开静态站。
 - 新增正式同色隐私页 `docs/privacy.html` / `assets/privacy.css`：账号会话、SQLite 对话/风险、日志、OpenClaw 独立 Gateway、腾讯插件与第三方模型、保留/人工删除、风险与公网边界；写明“尚未接通的地方也如实写”。
@@ -31,7 +37,7 @@ The format is based on Keep a Changelog, and versioning is currently maintained 
 - 下方条目保留第一阶段/旧公众号阶段开发历史，其中“当前微信流程”“129 tests”“smoke_e2e/smoke_production”“GitHub Pages 官网”等不应再作为现行运行指南；以本节、README、PROJECT_GUIDE 与 deploy/README 为准。
 - 真实外部边界：OpenClaw CLI/插件在试用机未安装、未连接，未做真实微信授权、入站消息或发送；没有公网域名/可信证书。试用模型是本机 Qwen2.5-1.5B-Instruct Q4_K_M，仅测链路。
 - 试用库仍保留历史测试账号和合成高风险测试摘要（relpc/relmb/designqa/trial/restart 前缀，均非实际用户危险表达），全部合成事件已标记跟进；测试账号的活跃会话已撤销，未删除账号/消息/风险，未动用户 @tong。
-- 改动仅在本地工作树和局域网试用机，未 commit/push；真实上线前仍需公网 TLS、登录限流/管理员审计、正式模型与数据留存决策、用户删除/导出及实际 OpenClaw 接入验收。
+- 本里程碑在本地与部署主机完成后，已应用户上线请求推送到 GitHub `main` 并启用 Pages；公网访问当前依赖第三方免费临时隧道，不是长期生产上线。登录限流/管理员审计、正式模型与数据留存决策、用户删除/导出及实际 OpenClaw 接入仍未完成。
 
 ### Added
 - 新增 VPS 部署形态下的后台管理页面与后台接口。
