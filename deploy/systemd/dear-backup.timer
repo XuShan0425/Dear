@@ -1,0 +1,14 @@
+[Unit]
+Description=Daily local Dear SQLite backup
+Documentation=file:/opt/dear/deploy/README.md
+
+[Timer]
+# 按主机本地时区每天 03:30 左右触发；停机错过且 Persistent=true 时下次启动补跑一次。
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10min
+AccuracySec=1min
+Persistent=true
+Unit=dear-backup.service
+
+[Install]
+WantedBy=timers.target

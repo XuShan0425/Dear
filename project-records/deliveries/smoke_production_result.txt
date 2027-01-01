@@ -1,0 +1,33 @@
+Dear 生产后端本机冒烟（真实 server.py 子进程；仅模拟回环模型，不触达真实外部平台）
+时间 UTC: 2026-12-30T10:40:27+00:00; Python: 3.14.6; 平台: nt
+[PASS 01] 错误 production 配置返回退出码 2，并逐项指出弱管理员、占位密钥和占位模型
+[PASS 02] 配置拒绝发生在开始服务与创建数据库之前
+[PASS 03] 真实 production 子进程就绪，健康检查带禁止缓存与 nosniff 响应头
+[PASS 04] 在 production 进程中通过官网注册接口创建账号
+[PASS 05] 门户登录只返回 Bearer 令牌，不下发可跨站自动携带的 Cookie
+[PASS 06] 门户会话通过 Authorization Bearer 恢复
+[PASS 07] production 精确回显已配置的官网 Origin 并声明 Vary
+[PASS 08] 未配置可选微信凭据时 production 仍提供核心服务，并如实报告微信未启用
+[PASS 09] 旧页面会话在 production 使用 Secure + HttpOnly + SameSite=Lax Cookie
+[PASS 10] 手工回传 Secure Cookie 可在本机明文冒烟中验证旧页面鉴权
+[PASS 11] 真实 production 聊天返回服务端对话 ID、v1.1 回复和固定人格输出
+[PASS 12] 聊天响应不缓存并带基本安全头
+[PASS 13] 首轮仅向回环模拟模型发送系统提示与实际用户消息，动态场景层在工作
+[PASS 14] 第二轮沿用同一服务端会话 ID 并返回正常回复
+[PASS 15] 第二轮上下文来自服务端持久化记忆，忽略客户端伪造的旧历史
+[PASS 16] 未登录访问后台总览返回 401
+[PASS 17] 后台会话 Cookie 使用 Secure + HttpOnly + SameSite=Strict
+[PASS 18] production 后台可读取真实聚合数据及 v1.1 风险巡检状态
+[PASS 19] 两轮普通焦虑/回忆对话未产生高风险事件或风险标签
+[PASS 20] 旧聊天首页由真实 production 进程提供并带 CSP
+[PASS 21] 服务运行中生成一份校验通过的独立 SQLite 备份，无临时文件残留
+[PASS 22] 备份可独立通过完整性及 Dear 核心表校验
+[PASS 23] 在线备份后原服务继续健康响应
+[PASS 24] 优雅停机后进程以 0 退出，实际返回码 0
+[PASS 25] 日志确认 production HTTP 启动、可选微信未启用、停止过程无未处理异常
+[PASS 26] 临时 SQLite 持久化两轮共四条原文/回复，未写入仓库默认数据库
+[PASS 27] 在服务停止后从独立备份恢复出新库: RESTORE_OK target=C:\Users\Tong\AppData\Local\Temp\dear-production-smoke-5ipkggkm\restored\dear.db bytes=151552 previous=None
+ 
+[PASS 28] 恢复出的新库保留账号和四条对话，原备份未被移动或修改
+[PASS 29] 整个 production 冒烟未创建或修改仓库默认 dear.db
+PRODUCTION_SMOKE_OK checks=29

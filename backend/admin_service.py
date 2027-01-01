@@ -1,17 +1,25 @@
 """
 这个文件实现什么功能：聚合后台管理台需要的运营数据与管理动作。
-它负责什么：统计用户与会话概览、输出后台页面所需列表数据、执行按用户下线全部设备。
-它不负责什么：不处理后台登录态、不渲染 HTML、不直接调用上游模型接口。
-对外暴露什么：build_admin_dashboard_payload、list_admin_users、list_active_user_sessions、logout_all_sessions_for_user。
-依赖哪些关键模块：backend.agent_core、backend.auth、backend.db、os。
+它负责什么：统计用户与会话概览、输出后台页面所需列表数据、汇总并跟进高风险事件、读取 OpenClaw 微信通道的只读就绪状态、执行按用户下线全部设备。
+它不负责什么：不处理后台登录态、不渲染 HTML、不直接调用上游模型接口、不向后台返回完整对话正文。
+对外暴露什么：build_admin_dashboard_payload、list_admin_users、list_active_user_sessions、logout_all_sessions_for_user、list_admin_risk_events、acknowledge_admin_risk_event。
+依赖哪些关键模块：backend.agent_core、backend.auth、backend.db、backend.conversation_store、backend.constants、os。
 """
 
 import os
 from datetime import timedelta
 
 from backend.agent_core import AGENT_CORE_LAYERS, AGENT_CORE_VERSION
+from backend.agent.sanitize import clean_text
 from backend.auth import remove_all_sessions_by_user
+from backend.constants import RISK_EVENTS_DEFAULT_LIMIT
+from backend.conversation_store import (
+    acknowledge_risk_event,
+    list_risk_events,
+    summarize_risk_events,
+)
 from backend.db import DB_CONN, DB_LOCK, cleanup_expired_sessions, isoformat, now_utc
+from backend.openclaw_status import inspect_openclaw_runtime
 
 
 #下面代码实现的功能：查询后台用户总览列表
@@ -125,6 +133,13 @@ def build_admin_dashboard_payload():
             ).fetchone()[0]
         )
 
+    risk_summary = summarize_risk_events()
+    recent_risk_events = list_risk_events(limit=5)
+    if risk_summary["open_count"] > 0:
+        risk_message = "有新的高风险表达等待跟进，请先查看事件摘要并线下确认用户安全；关键词初筛不等同于专业风险评估。"
+    else:
+        risk_message = "当前没有待跟进的高风险事件；筛查只覆盖明确危险表达，不能替代对用户的关心。"
+
     return {
         "summary": {
             "total_users": len(user_rows),
@@ -153,14 +168,54 @@ def build_admin_dashboard_payload():
             "version": AGENT_CORE_VERSION,
             "layers": AGENT_CORE_LAYERS,
         },
+        # 为什么只放只读快照：后台用来判断“是否需要部署者处理 Gateway/插件”，不能把检测到命令谎报为微信在线。
+        "openclaw": inspect_openclaw_runtime(),
         "recent_users": user_rows[:5],
         "expiring_sessions": session_payload,
         "risk_monitoring": {
-            "status": "pending",
-            "title": "风险巡检待接入",
-            "message": "当前后台已接入用户与会话维度，尚未接入对话级风险事件落库与告警流。",
+            "status": "active",
+            "title": "风险巡检",
+            "message": risk_message,
+            "open_count": risk_summary["open_count"],
+            "acknowledged_count": risk_summary["acknowledged_count"],
+            "total_count": risk_summary["total_count"],
+            "high_last_7d": risk_summary["high_last_7d"],
+            "recent_events": recent_risk_events,
         },
     }
+
+
+#下面代码实现的功能：后台列出风险事件，附带待跟进/已跟进/近 7 天统计
+def list_admin_risk_events(status="", limit=None):
+    normalized_status = clean_text(status).lower() if isinstance(status, str) else ""
+    if normalized_status not in {"open", "acknowledged"}:
+        normalized_status = ""
+    try:
+        normalized_limit = int(limit) if limit not in (None, "") else RISK_EVENTS_DEFAULT_LIMIT
+    except (TypeError, ValueError):
+        normalized_limit = RISK_EVENTS_DEFAULT_LIMIT
+    return {
+        "events": list_risk_events(status=normalized_status or None, limit=normalized_limit),
+        "summary": summarize_risk_events(),
+        "filter": normalized_status or "all",
+    }
+
+
+#下面代码实现的功能：后台管理员把风险事件标记为已跟进（幂等，不删除原始事件）
+def acknowledge_admin_risk_event(event_id, admin):
+    try:
+        normalized_id = int(event_id)
+    except (TypeError, ValueError):
+        return None, "event_id 不合法", 400
+    if normalized_id <= 0:
+        return None, "event_id 不合法", 400
+    actor = ""
+    if isinstance(admin, dict):
+        actor = str(admin.get("username", "")).strip()
+    event = acknowledge_risk_event(normalized_id, actor)
+    if event is None:
+        return None, "风险事件不存在", 404
+    return {"event": event, "summary": summarize_risk_events()}, None, 200
 
 
 #下面代码实现的功能：按用户下线全部设备，供后台危险操作使用

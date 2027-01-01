@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  文件：docs/privacy.html
+  职责：Dear · 小墨 官网的完整隐私与数据流向说明（纯静态、无需 JavaScript 即可阅读）。
+        用数据流图、数据表和期限说明，讲清账号、聊天、风险摘要、微信绑定、二维码、回调队列、
+        令牌、浏览器存储与第三方各自接触什么；供部署者在发布前补充实际运营者信息。
+  不负责：不连接任何 API、不收集或上传任何内容、不含密钥；本页仅加载 ./config.js（仅为保持配置一致，
+        不发起请求）、./assets/portal.css 与本站内联资源，无远程字体、图片、脚本或统计。
+  对外：./privacy.html，可由 GitHub Pages 或后端 /site/ 同源提供。
+  依赖：./assets/portal.css；返回首页链接指向 ./index.html 的相对锚点。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dear · 小墨 隐私说明：账号与聊天存在部署者本地 SQLite；GitHub Pages 只托管静态页面；消息会经过微信平台，模型默认调用部署者配置的远程 API；退出与解绑不删除聊天。">
+  <meta name="theme-color" content="#06111c">
+  <meta name="referrer" content="no-referrer">
+  <title>隐私与数据说明 — Dear · 小墨</title>
+  <link rel="stylesheet" href="./assets/portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Dear · 小墨 首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="18.5" fill="#0d2a3a" stroke="rgba(255,220,170,0.35)"/>
+          <path d="M25.6 8.6a12.6 12.6 0 1 0 5.9 21.7A10.6 10.6 0 0 1 25.6 8.6Z" fill="#ffe1b3"/>
+          <circle cx="28.2" cy="13.2" r="1.35" fill="#ffe1b3"/>
+          <circle cx="14" cy="13" r="0.9" fill="#ffd9a0"/>
+          <circle cx="10.5" cy="28.5" r="0.7" fill="#a7ecd8"/>
+        </svg>
+        <span class="brand-word">Dear</span>
+        <span class="brand-dot" aria-hidden="true">·</span>
+        <span class="brand-cn">小墨</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="./index.html#about">认识小墨</a>
+        <a href="./index.html#start">怎么开始</a>
+        <a href="./index.html#account">账户与绑定</a>
+        <a href="./index.html#privacy">隐私摘要</a>
+        <a class="nav-privacy" href="./privacy.html" aria-current="page">隐私说明</a>
+      </nav>
+      <a class="header-cta" href="./index.html">回到首页 <span aria-hidden="true">↗</span></a>
+      <span class="phase-chip"><span class="phase-dot" aria-hidden="true"></span>本地 / 预览阶段</span>
+    </div>
+  </header>
+
+  <main id="main" class="privacy-main">
+    <section class="privacy-hero">
+      <div class="container">
+        <p class="eyebrow">隐私与数据说明</p>
+        <h1>你说给小墨的话，<br>去了哪里？</h1>
+        <p class="privacy-lead">这不是一份用“我们重视你的隐私”搪塞过去的说明。下面把 Dear 当前版本里，每一类数据放在哪、留多久、谁会接触到，摊开写清楚。有些事实听起来不够完美，但比含糊的保证更有用。</p>
+        <p class="plain-summary"><strong>如果只记一句话：</strong>Dear 自己的数据放在部署者维护的后端本地 SQLite；这张官网只负责展示和绑定，不保存聊天。消息会经过微信平台，模型默认调用部署者配置的远程 API，所以不能说所有环节都在本地，也不能说云端完全看不到。</p>
+        <p class="operator-note"><strong>先说明由谁负责：</strong>Dear 是开源项目，没有统一的线上运营者。这份仓库没有替你选定模型供应商，也没有把服务部署到公网。谁为你部署了这套后端、使用哪家模型、如何联系，应由该部署者在发布前补充在下方「部署者与生效信息」里。</p>
+        <nav aria-label="本页目录">
+          <ul class="toc">
+            <li><a href="#overview">先看结论</a></li>
+            <li><a href="#flow">数据流图</a></li>
+            <li><a href="#data">后端保存什么</a></li>
+            <li><a href="#wechat-runtime">微信运行时期限</a></li>
+            <li><a href="#actions">二维码、退出与解绑</a></li>
+            <li><a href="#browser">浏览器与令牌</a></li>
+            <li><a href="#third">第三方与传输</a></li>
+            <li><a href="#not-yet">现在做不到的事</a></li>
+            <li><a href="#operator-info">部署者与生效信息</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <div class="privacy-body">
+      <div class="container">
+
+        <!-- 1 结论 -->
+        <section class="privacy-section" id="overview" aria-labelledby="overview-title">
+          <h2 id="overview-title"><span class="sec-num" aria-hidden="true">01</span>先看结论</h2>
+          <ul>
+            <li><strong>账号、聊天、风险摘要、微信绑定</strong>等由部署者自己维护的 Dear 后端保存在<strong>本地 SQLite 数据库</strong>，默认文件名 <code>dear.db</code>。部署主机的运维者、能直接读取数据库文件的人，技术上可以读到原始内容。</li>
+            <li><strong>GitHub Pages 只托管这张静态官网</strong>：它把 HTML、CSS、JS 送到浏览器，不接收你的账号、密码、二维码或聊天内容。你的浏览器会直接向配置好的 Dear 后端发起登录与绑定请求。若页面由后端同源的 <code>/site/</code> 提供，则连 GitHub Pages 都不经过。</li>
+            <li><strong>微信消息必经微信平台</strong>：你发给公众号的消息会经腾讯微信服务器，公众号与平台可以接触到消息。不能保证聊天对微信或云端“完全不可见”。</li>
+            <li><strong>模型默认是远程 API</strong>：部署者通常配置一个 OpenAI 兼容的远程模型服务。每次生成回复，小墨会把系统提示、最近 20 条历史对话和你的当前问题发给它，并遵循该服务的留存规则。只有部署者自己把模型部署在本地，模型这一段才不出本地环境。</li>
+            <li><strong>AES 安全模式只保护微信到 Dear 回调的链路</strong>，不会让内容对微信平台隐身；测试用明文模式则连这一段也不加密。</li>
+            <li><strong>退出和解绑都不删聊天</strong>：退出只撤销登录会话；解绑只撤销微信绑定映射与待扫二维码。当前没有用户自助删除或导出功能，正式对话也没有自动过期。</li>
+            <li><strong>这张网页没有追踪</strong>：不加载分析器、广告、第三方统计或远程字体；不使用追踪 Cookie。登录 token 只放在当前标签页的 <code>sessionStorage</code>。</li>
+          </ul>
+          <div class="note-box note-box--warm">
+            <strong>关于“本地”两个字：</strong>“后端在本地”指的是部署者自己运行和维护的 Dear 后端与它旁边的 SQLite 文件，不等于在你的手机或电脑里，也不等于所有处理都在本地完成。微信平台、远程模型服务、备份副本，都是需要单独考虑的地方。
+          </div>
+        </section>
+
+        <!-- 2 数据流图 -->
+        <section class="privacy-section" id="flow" aria-labelledby="flow-title">
+          <h2 id="flow-title"><span class="sec-num" aria-hidden="true">02</span>一眼看懂数据流</h2>
+          <p>下面四层分别对应：账户门户、静态页面、微信对话、模型回复。每一层的数据走向不同，不要把网页、微信和模型混成一条线。</p>
+
+          <figure class="flow-map" role="group" aria-label="Dear 数据流向示意图">
+            <div class="flow-lane" data-lane="pages">
+              <p class="flow-lane-title"><span class="lane-dot" aria-hidden="true"></span>① 静态官网（只读文件，不存数据）</p>
+              <ol class="flow-steps">
+                <li class="flow-node"><strong>GitHub Pages（可选）</strong><span>只托管 HTML / CSS / JS 静态文件；可能按其隐私声明记录网页访问日志</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>你的浏览器</strong><span>打开首页或本页，不在这里保存账号、二维码或聊天</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node flow-node--dashed"><strong>登录后的 API 请求</strong><span>浏览器带上 Bearer 登录 token，直接发往 config.js 配置的 Dear 后端，不经过 GitHub Pages 转发</span></li>
+              </ol>
+            </div>
+
+            <div class="flow-lane" data-lane="account">
+              <p class="flow-lane-title"><span class="lane-dot" aria-hidden="true"></span>② 账户与绑定（你在官网上操作）</p>
+              <ol class="flow-steps">
+                <li class="flow-node"><strong>你的浏览器</strong><span>输入用户名、密码；用后端图片生成二维码；按按钮解绑或退出</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>Dear 后端</strong><span>注册、登录、会话校验、微信绑定状态、二维码与解绑</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>本地 SQLite（默认 dear.db）</strong><span>保存账号、登录会话、绑定映射、二维码挑战等；部署者维护</span></li>
+              </ol>
+            </div>
+
+            <div class="flow-lane" data-lane="wechat">
+              <p class="flow-lane-title"><span class="lane-dot" aria-hidden="true"></span>③ 微信对话（发生在微信客户端，不在这张网页里）</p>
+              <ol class="flow-steps">
+                <li class="flow-node"><strong>你的微信</strong><span>在公众号会话窗发送文字消息；扫码与关注也都在微信里完成</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>腾讯微信服务器 / 公众号平台</strong><span>消息必经这里；平台与公众号可以接触到消息</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>Dear 后端回调</strong><span>AES 安全模式保护这一段（仅此一段）；测试明文模式不加密</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>本地 SQLite</strong><span>解析后的对话进入正式聊天记录，长期保存</span></li>
+              </ol>
+            </div>
+
+            <div class="flow-lane" data-lane="model">
+              <p class="flow-lane-title"><span class="lane-dot" aria-hidden="true"></span>④ 小墨的回复（模型这一段默认出本地）</p>
+              <ol class="flow-steps">
+                <li class="flow-node"><strong>Dear 后端</strong><span>整理系统提示 + 最近 20 条历史 + 当前问题</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>部署者配置的模型服务</strong><span>默认是远程 OpenAI 兼容 API；若 CHAT_API_BASE_URL 指向另一服务，就发给那个服务。只有部署者把模型放在本地，这一段才不出本地</span></li>
+                <li class="flow-arrow" aria-hidden="true">→</li>
+                <li class="flow-node"><strong>Dear 后端 → 微信平台 → 你的微信</strong><span>模型回复经后端处理（包括安全检查）后，经微信客服出站接口（腾讯微信服务器）回到你的微信</span></li>
+              </ol>
+            </div>
+            <figcaption class="flow-caption">实线箭头表示数据流向；静态页面、账户绑定、微信对话、模型调用是四条不同的链路。GitHub Pages 不接收你在 API 里提交的账号、二维码请求或聊天。</figcaption>
+          </figure>
+        </section>
+
+        <!-- 3 后端保存的数据 -->
+        <section class="privacy-section" id="data" aria-labelledby="data-title">
+          <h2 id="data-title"><span class="sec-num" aria-hidden="true">03</span>后端保存哪些数据，留多久</h2>
+          <p>以下内容保存在部署者维护的 Dear 后端 SQLite 数据库（默认 <code>dear.db</code>）中。可管理后台可以访问用户元数据与风险摘要；部署主机或数据库的运维者技术上可以读取原始数据库。</p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>表 1 · 账号、聊天、绑定等业务数据</caption>
+              <thead>
+                <tr><th scope="col">数据类别</th><th scope="col">包含什么</th><th scope="col">存在哪里</th><th scope="col">保留、删除与说明</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="数据类别"><strong>账号</strong></td>
+                  <td data-label="包含什么">用户名；密码的 PBKDF2 哈希（不是可直接读出的明文密码）；账号相关的元数据。</td>
+                  <td data-label="存在哪里">后端本地 SQLite（默认 <code>dear.db</code>）。</td>
+                  <td data-label="保留与说明">长期保存，直到部署者人工处理或未来的删除功能提供。当前没有用户侧自助删除账号的功能。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>登录会话</strong></td>
+                  <td data-label="包含什么">会话 token 的哈希、过期时间等会话记录；用于校验你带上的 Bearer 登录令牌。</td>
+                  <td data-label="存在哪里">后端本地 SQLite。</td>
+                  <td data-label="保留与说明">在会话有效期内保存；退出登录、退出全部设备、会话失效或过期时被撤销/删除。退出只影响登录会话，不影响微信绑定与聊天记录。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>聊天记录</strong><br><code>conversations</code> / <code>messages</code></td>
+                  <td data-label="包含什么">消息原文、角色（用户、助手等）、时间、会话 key。当前只处理文字；图片、语音、视频不接收、不转写，会收到固定提示。</td>
+                  <td data-label="存在哪里">后端本地 SQLite。</td>
+                  <td data-label="保留与说明"><strong>长期保存，当前没有自动过期</strong>；退出登录、解绑微信都不会删除。当前没有用户自助删除或导出功能，只能由部署者人工处理或等未来功能。当前版本没有对数据库做静态加密的宣称。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>风险摘要</strong><br><code>risk_events</code></td>
+                  <td data-label="包含什么">风险等级（level）、类别（categories）、最多 80 字的原文摘录、时间、跟进状态与操作人。</td>
+                  <td data-label="存在哪里">后端本地 SQLite；管理后台可查看。</td>
+                  <td data-label="保留与说明"><strong>长期保存，当前没有自动过期或自动删除</strong>，退出与解绑不影响它。它是安全跟进用的摘要，<strong>不是专业诊断</strong>，也不代表小墨或系统能判断你的全部状况。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>微信绑定映射</strong></td>
+                  <td data-label="包含什么">OpenID、userid、会话 key、绑定时间（<code>bound_at</code>）等把微信身份与账号关联起来的记录。</td>
+                  <td data-label="存在哪里">后端本地 SQLite。</td>
+                  <td data-label="保留与说明">保持绑定期间保存。<strong>解绑时删除绑定映射并撤销待扫描二维码，聊天记录保留</strong>；再次连接需要重新生成绑定码并扫码。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>二维码挑战</strong></td>
+                  <td data-label="包含什么">hash、ticket、TTL 等一次性绑定挑战信息；不包含聊天内容。</td>
+                  <td data-label="存在哪里">后端本地 SQLite。</td>
+                  <td data-label="保留与说明">过期后即不可用于绑定；worker 约每 300 秒轮询清理过期挑战；解绑或绑定成功时主动清除。若 worker 没有运行，不会主动清理（详见下一节）。</td>
+                </tr>
+                <tr>
+                  <td data-label="数据类别"><strong>回调队列与去重记录</strong></td>
+                  <td data-label="包含什么">入站消息/事件的处理记录、去重元数据、待发送回复等临时运行数据。</td>
+                  <td data-label="存在哪里">后端本地 SQLite。</td>
+                  <td data-label="保留与说明">比正式聊天短得多，有正文清空与过期失败机制，具体见表 2。它们是运行期数据，不是正式对话的保留期限。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-source">说明：上表描述当前开源版本的实现。它不构成“数据绝不会被读取”的保证——部署主机的系统管理员、数据库或备份运维者技术上有读取 SQLite 文件的能力。</p>
+
+          <div class="note-box note-box--warm">
+            <strong>备份不自动跟着清理：</strong>当前版本<strong>没有内置自动备份</strong>。如果部署者自行复制或备份数据库，备份副本的保存时间不受在线清理期限的自动约束，需要部署者单独管理和删除。
+          </div>
+        </section>
+
+        <!-- 4 微信运行时期限 -->
+        <section class="privacy-section" id="wechat-runtime" aria-labelledby="runtime-title">
+          <h2 id="runtime-title"><span class="sec-num" aria-hidden="true">04</span>微信运行时期限：哪些会自动清</h2>
+          <p>为了去重、重试和防止重复处理，Dear 后端会临时保存一部分微信回调与发件箱记录。这些期限与正式聊天记录<strong>不同</strong>，请分开理解。</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>表 2 · 微信运行期记录的清理规则（当前版本）</caption>
+              <thead>
+                <tr><th scope="col">记录 / 场景</th><th scope="col">何时清理、过期或失败</th><th scope="col">补充说明</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>入站消息与事件去重元数据</strong></td>
+                  <td data-label="清理规则">进入终态后，<strong>正文立即清空</strong>；已处理的入站记录（元数据）保留 <strong>7 天</strong>。</td>
+                  <td data-label="补充说明">保留的是处理状态与去重所需元数据，不是让你以后回看原文的副本。</td>
+                </tr>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>待处理 / 处理中的入站记录</strong></td>
+                  <td data-label="清理规则">超过 <strong>48 小时</strong> 仍未完成，会被标记为失败并<strong>清空正文</strong>。</td>
+                  <td data-label="补充说明">处理异常或 worker 长时间未运行时，这类记录不会无限期保留正文。</td>
+                </tr>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>发件箱：正常送达或失败</strong></td>
+                  <td data-label="清理规则">送达或确认失败后，<strong>正文立即清空</strong>；可重试的待发记录最多尝试 <strong>3 次</strong>。</td>
+                  <td data-label="补充说明">发件箱保存的是准备通过微信客服接口发出的回复。</td>
+                </tr>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>发件箱：待发 / 发送中</strong></td>
+                  <td data-label="清理规则">超过 <strong>48 小时</strong> 仍处在待发或发送中，会被标记为失败并<strong>清空正文</strong>。</td>
+                  <td data-label="补充说明">避免长期卡住的回复一直占着正文。</td>
+                </tr>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>已送达与失败的发件箱记录</strong></td>
+                  <td data-label="清理规则"><strong>已送达</strong>记录在 <strong>24 小时</strong>后清理；<strong>失败</strong>的发件箱记录按创建时间计算，<strong>24 小时</strong>后清理。</td>
+                  <td data-label="补充说明">清的是运行期发件箱记录，不会同时删除已经写入正式聊天记录的内容。</td>
+                </tr>
+                <tr>
+                  <td data-label="记录 / 场景"><strong>二维码挑战</strong></td>
+                  <td data-label="清理规则">过期即不可用于绑定；worker 约每 <strong>300 秒</strong>轮询清理；解绑或绑定成功时<strong>主动清除</strong>。</td>
+                  <td data-label="补充说明">过期判断不依赖清理是否已经执行；即使记录还在，过期码也不能完成绑定。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note-box note-box--warm">
+            <strong>重要条件：</strong>上述入站、发件箱与二维码挑战的自动清理，依赖后台 worker 正常运行。<strong>如果 worker 没有运行，记录不会被主动清理</strong>（二维码即使过期也不能绑定，但记录可能暂时还在）。此外，正式的 <code>conversations</code>、<code>messages</code>、<code>risk_events</code> 以及账号、会话与后台管理数据<strong>不在</strong>这些运行期清理规则里：正式对话当前没有自动过期、没有用户自助删除或导出，也没有静态加密宣称。
+          </div>
+          <h3>worker 中断时的边界：自动续跑到哪里为止</h3>
+          <ul>
+            <li><strong>只自动续跑“待处理”：</strong>worker 重新运行时，会自动继续处理处于待处理状态的入站记录，不需要你重新发消息或做任何操作。</li>
+            <li><strong>“处理中 / 发送中”没有租约恢复：</strong>一条记录一旦进入“处理中”或发件箱的“发送中”，目前没有租约到期后由另一个进程接管的恢复机制。如果 worker 进程崩溃，或关闭时等待超过允许时间，这条记录可能停在原状态，直到超过 48 小时被标为失败并清空正文；这个清理仍需之后有 worker 运行才会执行。</li>
+            <li><strong>已经交给腾讯的在途发送无法撤回：</strong>如果 Dear 已经把一条回复交给微信客服接口，之后即使本地任务失败、超时或清空了发件箱正文，那条已在途的消息也无法由 Dear 收回。它是否、何时到达你的微信，取决于微信平台的投递结果。</li>
+          </ul>
+          <p class="table-source">版本说明：当前版本的后端已修复<strong>跨账号队列归属</strong>问题，待处理任务与发件箱记录按所属账号隔离处理，不会由另一个账号的流程接管或续跑。这是后端内部的正确性修复，普通用户无需进行任何操作，也不改变上面的数据流向与保留期限。</p>
+          <p class="table-source">依据：当前仓库 <code>backend/wechat/store.py</code> 中的 7 天（入站元数据）、48 小时（待处理/待发）与 24 小时（发件箱）常量，以及 <code>backend/wechat/runtime.py</code> 中最多 3 次的重试设置。期限可能随部署版本变化，请以实际使用的版本为准。</p>
+        </section>
+
+        <!-- 5 二维码、退出与解绑 -->
+        <section class="privacy-section" id="actions" aria-labelledby="actions-title">
+          <h2 id="actions-title"><span class="sec-num" aria-hidden="true">05</span>二维码、退出与解绑：各做了什么</h2>
+          <h3>二维码是什么，不是什么</h3>
+          <ul>
+            <li>它是登录后生成的一次性<strong>账号绑定码</strong>，只属于当前账号，用来把公众号绑定到这个 Dear 账号。扫码与关注发生在微信客户端里。</li>
+            <li>它<strong>不是</strong>网页登录码：用微信扫一扫不会自动登录这张官网，也不会让网站读到你的微信资料。官网登录靠的是你在本页输入的用户名和密码。</li>
+            <li>二维码有到期时间，过期后即不可绑定，页面会停用图片并提示刷新；每次刷新都会替换挑战，旧的待扫二维码随之失效。</li>
+            <li>页面上的二维码图片是带着你的登录凭证、从 Dear 后端取回的图片，放在临时的浏览器对象地址（blob URL）中。它不会被上传到 GitHub Pages，也不会被画到 canvas 里读取内容。</li>
+            <li>图片更新、二维码过期、解绑、退出登录或收到 401 时，页面会释放旧的图片对象地址；二维码区域初始只是说明性占位，不是可扫描的假码。</li>
+          </ul>
+          <h3>每个操作实际改变什么</h3>
+          <ul>
+            <li><strong>退出登录：</strong>撤销当前这一条登录会话，清除当前标签页里的登录 token、二维码图片与倒计时，回到未登录界面。微信绑定关系不变，后端已保存的聊天记录不删除。</li>
+            <li><strong>退出全部设备：</strong>撤销这个账号的所有登录会话，包括当前页面；同样不免除微信绑定，也不删除聊天。</li>
+            <li><strong>解绑微信：</strong>Dear 后端立即撤销这个账号的绑定映射与待扫二维码。即使部署者当前没有配置微信接入，本地解绑仍然可用。你的 Dear 账号保持登录，页面回到未绑定界面，<strong>不会自动生成新码</strong>；想再连接需要手动点击生成并重新扫码。</li>
+            <li><strong>解绑不删聊天：</strong>历史对话仍留在后端 SQLite 中。解绑只是让这个微信之后不再对应你的账号，并不抹去之前的记录。</li>
+          </ul>
+          <div class="note-box note-box--mint">
+            <strong>等待扫码时的网络请求：</strong>只有在你登录后、微信接入可用、账号尚未绑定、页面上有一张未过期二维码时，官网才会大约每 4 秒向后端查询一次状态；查询只携带你的 Bearer 登录 token。标签页切到后台或页面不可见时会停止；回到页面时立即查询一次。绑定成功、二维码过期或退出后停止。查询不包含聊天内容。
+          </div>
+        </section>
+
+        <!-- 6 浏览器与令牌 -->
+        <section class="privacy-section" id="browser" aria-labelledby="browser-title">
+          <h2 id="browser-title"><span class="sec-num" aria-hidden="true">06</span>浏览器里留下了什么，令牌放在哪</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>表 3 · 浏览器、令牌与密钥</caption>
+              <thead>
+                <tr><th scope="col">项目</th><th scope="col">存在哪里、留多久</th><th scope="col">说明</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="项目"><strong>登录 token（浏览器端）</strong></td>
+                  <td data-label="位置与期限">只保存在当前标签页的 <code>sessionStorage</code>；关闭标签页或窗口、退出登录、退出全部设备或收到 401 时清除。</td>
+                  <td data-label="说明">不写入 <code>localStorage</code>、不放进 URL、不写入日志、不发往 GitHub Pages。仅在请求需要登录的 <code>/api/portal/*</code> 接口时放进 <code>Authorization: Bearer</code> 请求头；JSON 请求带 <code>Content-Type: application/json</code>，不使用 Cookie 做登录态。</td>
+                </tr>
+                <tr>
+                  <td data-label="项目"><strong>Cookie 与追踪</strong></td>
+                  <td data-label="位置与期限">这张官网页不设置 Cookie。</td>
+                  <td data-label="说明">不加载第三方统计、分析器、广告、远程字体或远程图片脚本；页面所需样式与图案全部在本站。GitHub Pages 作为托管方可能按其隐私声明记录服务器访问日志，这属于托管服务自身的行为，与页面脚本无关。</td>
+                </tr>
+                <tr>
+                  <td data-label="项目"><strong>页面内临时状态</strong></td>
+                  <td data-label="位置与期限">仅当前页面的 JavaScript 内存；刷新或关闭标签页即消失。</td>
+                  <td data-label="说明">包括当前界面状态、绑定状态快照、未提交的密码输入、二维码倒计时与图片对象地址。密码只在提交登录/注册时发往配置的 Dear 后端；记住登录由 token 完成，页面不会把密码写进浏览器存储。</td>
+                </tr>
+                <tr>
+                  <td data-label="项目"><strong>微信 access_token</strong></td>
+                  <td data-label="位置与期限">仅后端进程内存，不落数据库；过期后由后端刷新。</td>
+                  <td data-label="说明">用于 Dear 后端调用微信客服出站接口；不进浏览器、不进 GitHub Pages、不写进本页。</td>
+                </tr>
+                <tr>
+                  <td data-label="项目"><strong>AppSecret（微信公众号密钥）</strong></td>
+                  <td data-label="位置与期限">仅放在部署环境的环境变量（env）中。</td>
+                  <td data-label="说明">不进浏览器、不进 GitHub Pages、不写进前端配置或静态文件；本仓库不包含任何真实 AppSecret。</td>
+                </tr>
+                <tr>
+                  <td data-label="项目"><strong>模型 API Key</strong></td>
+                  <td data-label="位置与期限">由部署者放在后端环境变量中，具体期限由模型服务商决定。</td>
+                  <td data-label="说明">不进浏览器、不进 GitHub Pages；模型调用由后端发起，浏览器不会直接联系模型服务商。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-source">提醒：<code>sessionStorage</code> 在同一标签页内重新加载页面仍可能存在，所以共用一台设备时，用完请点“退出登录”并关闭标签页；仅关闭标签页通常会让会话存储失效，但不会撤销已发出的登录会话，必要时可用“退出全部设备”。</p>
+        </section>
+
+        <!-- 7 第三方与传输 -->
+        <section class="privacy-section" id="third" aria-labelledby="third-title">
+          <h2 id="third-title"><span class="sec-num" aria-hidden="true">07</span>传输、第三方，与各自能看到什么</h2>
+          <h3>腾讯微信平台</h3>
+          <ul>
+            <li>你与公众号之间的消息、事件、扫码关注行为都经过腾讯微信服务器。微信平台与公众号可以接触消息内容及你的微信侧标识（如 OpenID）。</li>
+            <li>Dear 后端调用微信客服出站接口、获取或刷新 <code>access_token</code>，也要经过腾讯微信服务器；回复会先到微信平台，再到达你的微信。</li>
+            <li>微信到 Dear 回调链路可选择加密模式：<strong>AES 安全模式</strong>是部署者推荐的选项，只保护微信服务器到 Dear 后端这一段的回调内容；<strong>明文模式</strong>仅用于测试，这一段也不加密。两种模式都<strong>不能</strong>让内容对微信平台隐身。</li>
+            <li>你发给小墨的图片、语音、视频不会被 Dear 后端接收、保存或转写，只会收到固定提示。但请留意：这些媒体消息在到达公众号之前仍会先经过微信平台，其在微信侧的留存由微信的规则决定。</li>
+          </ul>
+          <h3>模型服务商（默认远程）</h3>
+          <ul>
+            <li>默认配置下，Dear 后端把请求发往一个 OpenAI 兼容的远程模型 API。每次生成回复时，发送的内容包括：<strong>系统提示词、最近 20 条历史对话、你的当前问题</strong>（以及接口实现所需的模型参数）。</li>
+            <li>如果部署者把 <code>CHAT_API_BASE_URL</code> 配置成另一个兼容服务，那么这些内容会发给那个服务，而不是默认供应商。</li>
+            <li>该服务商能否看到内容、是否用于训练、保存多久、存在哪些地区，取决于部署者选定的<strong>该供应商条款与配置</strong>，项目本身没有替你选定供应商。部署者应在使用前审阅对应政策，并如实告知使用者。</li>
+            <li><strong>只有部署者自己把模型部署在本地或自己的受控环境中</strong>，模型这一段才不会把内容发到外部服务商。即使如此，微信平台这一段依然是外部链路。</li>
+          </ul>
+          <h3>GitHub Pages 与静态资源</h3>
+          <ul>
+            <li>如果官网由 GitHub Pages 托管，浏览器只会向它取 HTML、CSS、JavaScript 等静态文件。你的账号、密码、二维码图片与聊天不会由官网脚本提交给 GitHub Pages；账号与绑定 API 请求直接发往 <code>docs/config.js</code> 中配置的 Dear 后端。</li>
+            <li>GitHub 作为托管方可能按其隐私声明记录网页访问日志（例如 IP 地址、请求时间等）；本页没有分析器或远程字体，无法控制托管方的日志行为。</li>
+            <li>GitHub Actions 部署时只上传 <code>docs/</code> 里的静态文件，不运行 Python、不读取也不包含微信或模型密钥。工作流文件是否已推送、是否已启用，以仓库实际状态为准；当前项目尚未部署统一的线上服务。</li>
+          </ul>
+          <h3>部署者与后端主机</h3>
+          <ul>
+            <li>账号、聊天、风险摘要、绑定关系存在部署者的后端本地 SQLite 里，部署者可以访问管理后台中的用户元数据与风险摘要，主机与数据库运维者技术上可读取原始数据库。</li>
+            <li>后端是自托管的开源程序，没有项目级别的统一运营方；具体是谁在运行服务、如何联系、是否使用云端主机或备份，由部署者负责说明。</li>
+            <li>官网页面通过 <code>https</code> 或本机默认的 <code>http</code> 与本机后端、明确配置的后端通信。发布到公网时应使用 HTTPS；页面不会自动回退或改连其他主机。</li>
+          </ul>
+        </section>
+
+        <!-- 8 现在做不到的事 -->
+        <section class="privacy-section" id="not-yet" aria-labelledby="not-yet-title">
+          <h2 id="not-yet-title"><span class="sec-num" aria-hidden="true">08</span>现在做不到的事，与以后可能的方向</h2>
+          <p>把限制写出来，比让你误以为功能已经存在更重要。以下是当前版本的真实状态：</p>
+          <div class="can-cannot">
+            <div class="can-card can-card--yes">
+              <h3>现在可以做的</h3>
+              <ul>
+                <li>注册、登录、查看当前登录账号。</li>
+                <li>退出当前设备，或退出该账号的全部设备会话。</li>
+                <li>在微信接入已配置时生成、刷新一次性绑定二维码，并在有效期内扫码关注。</li>
+                <li>有绑定时解绑微信（即使微信接入当前未配置也可本地解绑）。</li>
+                <li>停止在浏览器保留登录 token 与二维码图片。</li>
+              </ul>
+            </div>
+            <div class="can-card can-card--no">
+              <h3>现在还不能做的</h3>
+              <ul>
+                <li><strong>用户自助删除账号、聊天或风险摘要。</strong>需要部署者人工处理。</li>
+                <li><strong>用户自助导出聊天记录或账号数据。</strong></li>
+                <li><strong>给正式对话设置自动过期或自定义保留期。</strong><code>conversations</code>、<code>messages</code>、<code>risk_events</code> 目前长期保存。</li>
+                <li><strong>保证删除备份副本。</strong>当前没有内置自动备份；部署者自行做的备份需要单独清除。</li>
+                <li><strong>对数据库静态加密。</strong>当前没有这一宣称；能读到数据库文件的人可以读到内容。</li>
+                <li><strong>让消息对微信平台隐身。</strong>AES 只保护回调链路。</li>
+              </ul>
+            </div>
+          </div>
+          <p>后续可能考虑的方向包括：用户自助删除与导出、可配置的保留期、备份清除流程。这些<strong>都只是后续选项，不是当前已有的能力</strong>，也不构成任何时间承诺。</p>
+          <div class="note-box note-box--warm">
+            <strong>哪些还没有在真实环境里验证：</strong>当前的后端与官网自动化验证使用了模拟的微信上游和本地静态预览；<strong>真实微信公众号的扫码/回调、公网 HTTPS 部署、以及 GitHub Pages 的实际发布都尚未实机验证</strong>。仓库里已有可审阅的 Pages 工作流文件，但未推送、未启用，也没有可宣称的线上地址。在部署者用真实环境验证并补充信息之前，请不要把本项目当作已上线服务。
+          </div>
+        </section>
+
+        <!-- 9 部署者信息 -->
+        <section class="privacy-section" id="operator-info" aria-labelledby="operator-title">
+          <h2 id="operator-title"><span class="sec-num" aria-hidden="true">09</span>部署者与生效信息（发布前由部署者填写）</h2>
+          <p>本仓库是开源项目，没有统一的线上运营者，也没有已部署的线上地址。如果你正在使用某个部署者提供的实例，他/她应在上线前把下面几项补充到本页，并对使用者如实说明；在填写之前，这些字段<strong>不应被视为已经确定</strong>。</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>表 4 · 上线前需要补充的信息</caption>
+              <thead>
+                <tr><th scope="col">项目</th><th scope="col">当前状态 / 需要填写的内容</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="项目"><strong>实际部署者 / 运营主体</strong></td><td data-label="当前状态">尚未填写。请写明为你提供该实例的个人或组织。</td></tr>
+                <tr><td data-label="项目"><strong>后端与数据库所在位置</strong></td><td data-label="当前状态">尚未填写。请写明主机与数据大致存放地区，以及是否使用备份及备份保留方式。</td></tr>
+                <tr><td data-label="项目"><strong>模型服务商与模型名称</strong></td><td data-label="当前状态">尚未填写。本仓库未代使用者选定供应商；请写明实际的服务商、模型、数据留存/训练政策，以及是否改用了本地模型。</td></tr>
+                <tr><td data-label="项目"><strong>微信回调加密模式</strong></td><td data-label="当前状态">由部署者配置。请说明实际采用 AES 安全模式还是明文测试模式；推荐 AES，明文仅用于测试。</td></tr>
+                <tr><td data-label="项目"><strong>联系方式与隐私请求渠道</strong></td><td data-label="当前状态">尚未填写。当前没有用户自助删除/导出工具；如需人工处理数据，请联系实际部署者。</td></tr>
+                <tr><td data-label="项目"><strong>本说明的生效日期 / 版本</strong></td><td data-label="当前状态">尚未填写。内容基于当前仓库版本，部署者修改时间或部署后应同步更新。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="privacy-updated">页面维护说明：本页随仓库代码更新，描述的是当前实现状态，不构成法律意见或对第三方行为的保证。若部署者修改了后端、模型、存储或备份方式，应一并更新本页再发布。</p>
+          <div class="privacy-back">
+            <a class="btn btn-primary" href="./index.html#account">回到首页 · 注册或登录</a>
+            <a class="btn btn-ghost" href="./index.html">回到首页顶部</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html" aria-label="回到 Dear · 小墨 首页">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <circle cx="20" cy="20" r="18.5" fill="#0d2a3a" stroke="rgba(255,220,170,0.3)"/>
+              <path d="M25.6 8.6a12.6 12.6 0 1 0 5.9 21.7A10.6 10.6 0 0 1 25.6 8.6Z" fill="#ffe1b3"/>
+              <circle cx="28.2" cy="13.2" r="1.35" fill="#ffe1b3"/>
+            </svg>
+            <span class="brand-word">Dear</span>
+            <span class="brand-dot" aria-hidden="true">·</span>
+            <span class="brand-cn">小墨</span>
+          </a>
+          <p>住在平行时空里的同龄挚友。开源项目，当前为本地 / 预览阶段，尚未部署统一的线上服务。</p>
+        </div>
+        <ul class="footer-links" aria-label="页脚导航">
+          <li><a href="./index.html#about">认识小墨</a></li>
+          <li><a href="./index.html#start">怎么开始</a></li>
+          <li><a href="./index.html#account">账户与绑定</a></li>
+          <li><a href="./index.html#privacy">隐私摘要</a></li>
+          <li><a href="./privacy.html">完整隐私说明</a></li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        <span>页面仅加载本站静态资源：无追踪、无第三方统计、无远程字体。</span>
+        <span>隐私说明会随仓库一起保留，可随时回来重读。</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 公共运行时配置：仅为保持全站配置入口一致；本页不加载业务脚本、不发起 API 请求 -->
+  <script src="./config.js"></script>
+</body>
+</html>

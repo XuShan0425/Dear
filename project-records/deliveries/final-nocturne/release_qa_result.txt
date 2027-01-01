@@ -1,0 +1,150 @@
+SCOPE real_https_trial | generated QA accounts only; no secrets printed
+PASS 01 桌面封面真实逐帧采样 | 138 frames
+PASS 02 标题第1行动画透明度合法
+PASS 03 标题第1行渐显无回落
+PASS 04 标题第1行从透明到完整显形 | 0.000 → 1.000
+PASS 05 标题第2行动画透明度合法
+PASS 06 标题第2行渐显无回落
+PASS 07 标题第2行从透明到完整显形 | 0.000 → 1.000
+PASS 08 标题第3行动画透明度合法
+PASS 09 标题第3行渐显无回落
+PASS 10 标题第3行从透明到完整显形 | 0.000 → 1.000
+PASS 11 sun 动画透明度合法
+PASS 12 sun 渐显无回落
+PASS 13 sun 完成入场显形 | 0.000 → 1.000
+PASS 14 art 动画透明度合法
+PASS 15 art 渐显无回落
+PASS 16 art 完成入场显形 | 0.000 → 1.000
+PASS 17 pulse 动画透明度合法
+PASS 18 pulse 渐显无回落
+PASS 19 pulse 完成入场显形 | 0.000 → 0.900
+PASS 20 各层动画均达到稳定终态
+PASS 21 入场节奏为大字级渐显而非瞬闪 | 约 1891 ms 完成
+MOTION final={"spans": [1, 1, 1], "sun": 1, "art": 1, "pulse": 0.9}
+PASS 22 正式官网标题正确 | Dear 小墨 · 夜航
+PASS 23 公开正式首页已去除选稿/提案痕迹
+PASS 24 正式官网为七页渐进叙事
+PASS 25 颜色值有效 | rgb(17, 15, 26)
+PASS 26 封面为玄紫暗色 | [17, 15, 26]
+PASS 27 鼠标点击下一页 cover → meet
+PASS 28 键盘方向键 meet → talk
+PASS 29 鼠标滚轮 talk → listen（不被装饰溢出的页吞掉）
+PASS 30 颜色值有效 | rgb(255, 115, 88)
+PASS 31 倾听页进入柿子橙主题 | [255, 115, 88]
+PASS 32 底部分页圆点直接进入开始页
+PASS 33 颜色值有效 | rgb(246, 233, 220)
+PASS 34 开始页进入破晓杏主题 | [246, 233, 220]
+PASS 35 开始页「去留一个名字」页内锚点进入真实门户
+PASS 36 切入门户后自动从顶部开始阅读
+PASS 37 Home 键回到封面
+PASS 38 End 键直达门户
+PASS 39 桌面整链官方站无脚本异常或外域资源 | errors=[] external=[]
+PASS 40 减少动效模式首屏文字与图形直接可见 | {'spans': ['1', '1', '1'], 'sun': '1', 'art': '1', 'pulse': '1', 'running': 0}
+PASS 41 减少动效模式没有运行中的入场动画 | 0
+PASS 42 减少动效模式仍可点击翻页
+PASS 43 减少动效模式无异常或外域请求 | [] []
+PASS 44 真实入口只渲染一张登录卡
+PASS 45 输入框获得真实焦点且焦点/失焦边框与光晕不同 | {'focus': {'id': 'auth-username', 'shadow': 'rgba(180, 68, 46, 0.13) 0px 0px 0px 3px', 'border': 'rgb(180, 68, 46)', 'visible': True}, 'blur': {'id': '', 'shadow': 'none', 'border': 'rgb(193, 142, 134)', 'visible': False}}
+PASS 46 切换注册页重绘后仍只有一张表单卡
+PASS 47 切换注册后焦点落到用户名输入框
+PASS 48 门户密码默认遮罩
+PASS 49 真实点击显示密码按钮切换为明文
+PASS 50 再次点击恢复密码遮罩
+PASS 51 桌面端真实注册成功并提示去登录 | 注册成功，请使用刚才的账号登录。
+PASS 52 注册成功清空密码并保留用户名
+PASS 53 错误密码收到真实后端拒绝提示 | 用户名或密码错误
+PASS 54 错误提示后未叠加重复卡片
+PASS 55 桌面端真实登录进入本人门户
+PASS 56 登录后门户从顶部展示而非停留在表单底部
+PASS 57 新门户显示真实 OpenClaw 未就绪状态 | 尚未接入 · 未连接
+PASS 58 门户讲明 Gateway 与腾讯维护插件边界
+PASS 59 门户不显示伪造二维码或远程图像
+PASS 60 门户没有生成二维码或绑定码按钮
+PASS 61 Bearer 仅存 sessionStorage，localStorage 无敏感会话 | {'sessionKeys': ['dear.portal.token'], 'sessionCount': 1, 'localCount': 0, 'nonEmpty': True}
+PASS 62 密码未反射到页面文本或浏览器存储
+PASS 63 门户滚到底能看到全部授权/退出/删除说明 | {'top': 433, 'max': 433, 'asideBottom': 734.71875, 'footerTop': 822}
+PASS 64 刷新后仅凭本标签页 token 恢复门户会话
+PASS 65 退出登录回到单张登录卡且不残留仪表盘
+PASS 66 退出后浏览器会话令牌被清除
+PASS 67 退出后刷新需要重新登录
+PASS 68 第二次登录仍从仪表盘顶部开始
+PASS 69 受控 QA 账号通过真实后端完成一次对话 | {'ok': True, 'status': 200, 'version': 'v1.1', 'hasReply': True, 'hasGuard': True}
+PASS 70 真实 SQLite 落库：QA 消息 2 条、待跟进风险摘要 1 条 | {'exists': True, 'user_id': 13, 'messages': 2, 'risk_events': 1, 'acknowledged': 0}
+PASS 71 手机官网没有页面级横向溢出
+PASS 72 手机封面保持夜航暗底与足够鲜明的珊瑚信号 | {'w': '390px', 'art': '0.88'}
+PASS 73 手机真实点按下一页 → meet
+PASS 74 手机真实点按下一页 → talk
+PASS 75 手机真实点按下一页 → listen
+PASS 76 手机真实点按下一页 → start
+PASS 77 手机真实点按下一页 → privacy
+PASS 78 手机真实点按下一页 → account
+PASS 79 手机开始页新 OpenClaw 三步文案与 CTA 完整落在一屏内 | {'sh': 844, 'ch': 844}
+PASS 80 颜色值有效 | rgb(19, 16, 28)
+PASS 81 颜色值有效 | rgb(246, 233, 220)
+PASS 82 手机从深色坦白页自然过渡到杏色真实门户 | {'privacy': [19, 16, 28], 'account': [246, 233, 220]}
+PASS 83 手机切到注册后用户名真实获焦、密码遮罩
+PASS 84 手机真实输入时焦点边框与光晕可见 | {'id': 'auth-password', 'shadow': 'rgba(180, 68, 46, 0.13) 0px 0px 0px 3px', 'border': 'rgb(180, 68, 46)', 'otherBorder': 'rgb(215, 195, 196)', 'visible': True}
+PASS 85 手机端真实注册成功并清空密码
+PASS 86 手机真实登录后进入本人仪表盘并从顶部开始
+PASS 87 手机登录态仍无页面级横向溢出
+PASS 88 手机门户同样只显示真实未连接状态，无二维码图片
+PASS 89 手机滚到底完整露出授权/退出/删除说明且不被底栏遮挡 | {'top': 1264, 'max': 1264, 'asideBottom': 701.828125, 'footerTop': 783}
+PASS 90 手机整链无脚本异常或外域资源 | [] []
+PASS 91 隐私政策包含：Dear 账号与登录
+PASS 92 隐私政策包含：对话、记忆与风险巡检
+PASS 93 隐私政策包含：微信是另一条技术服务流
+PASS 94 隐私政策包含：OpenClaw Gateway
+PASS 95 隐私政策包含：尚未部署
+PASS 96 隐私政策包含：保存多久，怎样删除
+PASS 97 隐私政策包含：没有用户自助删除或导出
+PASS 98 隐私政策包含：规则改变时，会告诉你
+PASS 99 隐私页提供返回官网入口
+PASS 100 颜色值有效 | rgb(19, 16, 28)
+PASS 101 隐私首屏延续夜航深色开场 | rgb(19, 16, 28)
+PASS 102 桌面隐私长文完整且无横向溢出 | {'doc': 1366, 'vw': 1366, 'h': 8375}
+PASS 103 手机隐私长文无横向溢出且可连续阅读 | {'doc': 390, 'vw': 390, 'h': 12128, 'overflow': 'visible'}
+PASS 104 桌面与手机隐私页无异常、无外域追踪资源 | ([], [], [], [])
+PASS 105 后台登录页打开后管理员账号输入框自动获焦
+PASS 106 后台显示密码按钮可切换
+PASS 107 后台密码恢复遮罩
+PASS 108 后台错误密码显示拒绝且不进入系统
+PASS 109 后台真实登录成功并呈现总览四项核心数字
+PASS 110 后台会话仅 HttpOnly Cookie，不写脚本存储
+PASS 111 管理员密码不出现在页面文本或浏览器存储
+PASS 112 风险巡检看到本次 QA 对话生成的待跟进摘要
+PASS 113 风险事件有真实数据库 ID | 6
+PASS 114 风险卡只显示用户与短摘要，不显示完整会话
+PASS 115 真实点击「待跟进」筛选仍有新事件
+PASS 116 后台跟进写入 SQLite，记录保留而非删除 | {'exists': True, 'user_id': 13, 'messages': 2, 'risk_events': 1, 'acknowledged': 1}
+PASS 117 真实点击「标记为已跟进」后，全部列表显示为已跟进并保留原事件
+PASS 118 后台会话列表实时出现桌面和手机两个 QA 账号
+PASS 119 OpenClaw 页如实报告本机 CLI 未检测到、未接入
+PASS 120 OpenClaw 标题不拆词且明确官网不生成二维码
+PASS 121 OpenClaw 官方文档为安全外链
+PASS 122 OpenClaw 页面不显示伪造的授权二维码
+PASS 123 后台按用户名搜索到 relpc_1915528fe5
+PASS 124 relpc_1915528fe5 的当前会话可被管理员下线
+PASS 125 全部下线先弹原生 dialog 并说明影响范围
+PASS 126 取消确认不会改变会话状态
+PASS 127 relpc_1915528fe5 账号仍保留，仅活跃会话归零
+PASS 128 后台按用户名搜索到 relmb_1915528fe5
+PASS 129 relmb_1915528fe5 的当前会话可被管理员下线
+PASS 130 全部下线先弹原生 dialog 并说明影响范围
+PASS 131 relmb_1915528fe5 账号仍保留，仅活跃会话归零
+PASS 132 后台全部下线后桌面旧令牌立即失效并要求重新登录
+PASS 133 后台全部下线后手机旧令牌立即失效并要求重新登录
+PASS 134 全部下线未删账号、对话消息或风险摘要，已跟进状态保留 | {'before': {'exists': True, 'user_id': 13, 'messages': 2, 'risk_events': 1, 'acknowledged': 0}, 'after': {'exists': True, 'user_id': 13, 'messages': 2, 'risk_events': 1, 'acknowledged': 1}, 'mobile': {'exists': True, 'user_id': 14, 'messages': 0, 'risk_events': 0, 'acknowledged': 0}}
+PASS 135 手机 QA 账号也仅撤销会话，没有额外数据改动 | {'exists': True, 'user_id': 14, 'messages': 0, 'risk_events': 0, 'acknowledged': 0}
+PASS 136 会话列表已移除两个被下线的 QA 账号，其他会话未受影响
+PASS 137 后台五栏目实测无脚本异常或外域资源 | [] []
+PASS 138 退出后台回到登录页，提示明确
+PASS 139 后台退出后刷新保持未登录
+PASS 140 手机后台登录页无页面级横向溢出
+PASS 141 手机真实登录后台，总览自适应宽度
+PASS 142 手机后台「风险巡检」无页面级横向溢出 | 390
+PASS 143 手机后台「用户」无页面级横向溢出 | 390
+PASS 144 手机后台「会话」无页面级横向溢出 | 390
+PASS 145 手机后台「OpenClaw」无页面级横向溢出 | 390
+PASS 146 手机后台整链无脚本异常或外域资源 | [] []
+PASS 147 手机后台也能正常退出
+RELEASE_QA_OK checks=147 accounts=PC:relpc_1915528fe5 MB:relmb_1915528fe5 event=6

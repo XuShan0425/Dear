@@ -1,0 +1,17 @@
+[Unit]
+Description=Dear temporary public HTTPS tunnel (Cloudflare Quick Tunnel)
+Documentation=https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
+After=network-online.target dear.service
+Wants=dear.service
+
+[Service]
+Type=simple
+Environment=HTTPS_PROXY=http://127.0.0.1:7897
+Environment=HTTP_PROXY=http://127.0.0.1:7897
+Environment=NO_PROXY=127.0.0.1,localhost
+ExecStart=/home/tong/dear/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8080 --metrics 127.0.0.1:20241 --logfile /home/tong/dear/logs/cloudflared.log --loglevel info
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

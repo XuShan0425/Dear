@@ -86,7 +86,11 @@ def fetch_external_chat_reply(
             raw_response = response.read().decode("utf-8")
             response_payload = json.loads(raw_response)
     except error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="ignore")
+        try:
+            detail = exc.read().decode("utf-8", errors="ignore")
+        finally:
+            # HTTPError 持有外部服务的响应流；即使返回错误也要及时释放连接。
+            exc.close()
         error_message = extract_external_error_message(detail)
         status = exc.code if 400 <= exc.code < 500 else 502
         return None, {"error": error_message, "detail": detail[:800]}, status

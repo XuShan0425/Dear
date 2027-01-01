@@ -1,190 +1,127 @@
-<!--
-这个文件实现什么功能：提供 Dear 项目的整体介绍、使用说明与一体化启动教程。
-它负责什么：帮助主理人/开发者快速理解项目定位、完成环境配置、启动服务并完成基础验证。
-它不负责什么：不替代后端源码注释、不定义接口协议细节、不承诺生产运维 SLA。
-对外暴露什么：一份可直接照着执行的 Markdown 文档（项目介绍 + 使用说明 + 启动步骤 + 常见问题）。
-依赖哪些关键模块：server.py、backend/http_handler.py、backend/agent_core.py、.env 配置项、index.html。
--->
-
 # Dear 项目介绍与使用启动教程
 
-## 1. 项目介绍
+本文介绍如何使用户、主理人与开发者查看并运行当前版本。Dear 是面向休学、迷茫、焦虑青少年的“平行时空同龄挚友”AI 对话产品；主 agent 仍是核心资产，当前视觉正式方向为《夜航》：从玄紫夜色、柿子橙接话到破晓杏的真实门户。
 
-Dear 是一个面向休学 / 迷茫 / 焦虑青少年的陪伴型 AI 对话产品。当前 MVP 以「小墨」为核心角色，强调：
+## 1. 当前组成
 
-- 极度安全
-- 零评判
-- 零说教
-- 用生活化细节与镜像共情提供陪伴
+- 正式官网：`docs/index.html`，七页渐进叙事（封面、认识、开口、被听见、怎么开始、数据去哪、真实门户），以键盘、鼠标/触摸、圆点或按钮翻页。`docs/assets/deck.js` 是纯静态演示引擎，不调用模型。
+- 隐私与数据说明：`docs/privacy.html`，沿用《夜航》玄紫/柿橙/破晓杏配色，详细说明 Dear 账号、SQLite、日志、OpenClaw Gateway、第三方模型、留存人工删除和风险提示边界。
+- 真实门户：官网第 07 页 `#account`，`docs/assets/portal.js` 处理注册、登录、刷新恢复、单会话退出与只读 OpenClaw 状态。普通账号只通过 Bearer 令牌保存在当前标签页 `sessionStorage`；密码不写浏览器存储。
+- 新瑞士国际主义运营台：`admin.html` + `docs/assets/admin.css`、`admin.js`。黑白与信号橙，桌面/手机均无页面横溢。包含总览、风险巡检、用户、会话、OpenClaw。管理员登录 Cookie 为 HttpOnly/SameSite Strict，Secure 由 `COOKIE_SECURE` 控制。
+- Python 标准库 + SQLite 后端：`server.py`、`backend/`。旧陪伴聊天应用仍在根目录 `index.html`，保留现有聊天、记忆、风险初筛与 v1.1 agent；它不再是经 Caddy 对外时的官网入口。
 
-当前仓库是 **VPS 直跑 Python 服务** 的形态：
+## 2. 微信技术服务流：OpenClaw，不是公众号自动回复
 
-- 前端：`index.html`（单页聊天界面）
-- 后台：`admin.html`（主理人后台管理界面）
-- 后端：`server.py` + `backend/`（认证、会话、聊天、主 agent 核心）
-- 存储：SQLite（默认 `dear.db`）
+微信方向已改为独立 **OpenClaw Gateway + 腾讯维护的微信插件 `@tencent-weixin/openclaw-weixin`** 技术服务流。三步分别是：
 
----
+1. 在官网注册/登录 Dear 账号；网页不用手机号、真名或微信密码。
+2. 部署者在运行 OpenClaw Gateway 的机器安装、启用腾讯维护的插件，并在同一台机器发起官方登录流程，由本人手机扫码确认。网页不生成二维码，也不接收或保存腾讯授权凭据。
+3. 通道就绪后，微信侧会话、发送接收与模型/工具配置由 OpenClaw 管理；Dear 只读部署主机的就绪证据并诚实展示，不自动启动扫码、不发送微信消息、不读取 OpenClaw 凭据。
 
-## 2. 你会用到的核心文件
+当前局域网试用机没有安装/检测到 `openclaw` CLI，微信插件未连接。官网与后台实际显示“OpenClaw 微信服务尚未接入 / CLI NOT FOUND / 未连接”，不显示假二维码；微信消息不会进入 Dear 的 SQLite。真实微信授权与收发尚未验收。OpenClaw 官方文档：<https://docs.openclaw.ai/channels/wechat>。
 
-- `server.py`：服务入口（加载环境变量、初始化数据库、启动 HTTP 服务）
-- `backend/agent_core.py`：主 agent 核心层（人格/安全/场景/定制的主要入口）
-- `backend/http_handler.py`：接口路由层（`/api/auth/*`、`/api/chat`、静态页面）
-- `backend/auth.py`：注册/登录/会话管理
-- `backend/admin_auth.py`：后台管理员登录与后台会话
-- `backend/admin_service.py`：后台概览、用户与会话管理
-- `index.html`：登录与聊天页面
-- `admin.html`：后台管理页面
-- `.env`：运行时配置（模型地址、API Key、端口等）
+旧微信公众号自动回复、回调与二维码实现已停止作为对外流程并归档在 `project-records/design-archive/legacy-backend-wechat/`。旧 `/api/wechat/callback`、`/api/wechat/qr` 等路径返回 410；生产环境填写任何旧 `WECHAT_*` 变量会被配置校验拒绝。历史表中可能仍有旧测试数据，不用于新流程。
 
----
+## 3. 本地运行
 
-## 3. 启动前准备
-
-### 3.1 环境要求
-
-- Linux / macOS / WSL（推荐）
-- Python 3.10+（当前环境可用 Python 3.12）
-
-### 3.2 配置环境变量
-
-在项目根目录（`/home/tong/Dear`）执行：
+需要 Python 3.10+（开发机已验证 Python 3.14；无第三方运行依赖）。可选 Node.js 仅用于 JS 语法检查，不是运行前提。
 
 ```bash
-cp /home/tong/Dear/.env.example /home/tong/Dear/.env
+cd /你的路径/Dear
+# Linux/macOS/WSL 用 python3，本机 Windows 的命令是 python
+python server.py
 ```
 
-然后编辑 `/home/tong/Dear/.env`，至少配置以下项：
+- 直连 Python 时的官网静态预览：`http://127.0.0.1:8080/site/`；正式隐私页：`/privacy.html`；运营台：`/admin.html`；旧聊天应用：`/`。
+- 经 Caddy 按部署模板访问时：官网 `/`，隐私 `/privacy.html`，后台 `/admin.html`，旧应用 `/app/`。
+- 本机内存中的模型或上游服务需要真实 `.env`；不要把 `.env`、API key、管理员密码写进仓库、截图或日志。
 
-```env
-API_URL=https://api.openai.com/v1
-API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx
-MODEL_NAME=gpt-4o
-HOST=0.0.0.0
+开发最小 `.env` 参考 `.env.example`：设置 `API_URL`、`API_KEY`、`MODEL_NAME`；或只设置外部聊天 `/api/v1/chat/respond` 入口 `CHAT_API_BASE_URL`。模型没配好时网页注册/门户仍可工作，但旧聊天应用无法生成回复。
+
+常用可选变量：
+
+```dotenv
+DEAR_ENV=development
+HOST=127.0.0.1
 PORT=8080
-SESSION_TTL_HOURS=168
-COOKIE_SECURE=false
-ADMIN_USERNAME=dear_admin
-ADMIN_PASSWORD=change_me_now
-ADMIN_SESSION_TTL_HOURS=12
+DEAR_DB_FILE=/absolute/path/to/dear.db
+DEAR_AGENT_CORE_VERSION=v1.1
+DEAR_HTTP_MAX_WORKERS=32
+DEAR_SHUTDOWN_GRACE_SECONDS=5
+COOKIE_SECURE=false     # 仅本机 HTTP 开发；HTTPS 生产必须 true
+OPENCLAW_STATE_DIR=/home/your-user/.openclaw
 ```
 
-> 生产环境如已走 HTTPS，建议把 `COOKIE_SECURE=true`。
-> 后台管理员账号通过 `.env` 托管，修改后台账号后需要重启服务。
+`OPENCLAW_STATE_DIR` 仅用于检查目录/CLI 是否存在，不读取其凭据内容；配置不存在时状态为未连接。生产要求绝对 DB 路径、强管理员密码、Secure Cookie、HTTPS 远程模型/回环模型；占位值会以退出码 2 拒启且不打开数据库。具体见 `deploy/README.md`。
 
----
+## 4. 使用说明
 
-## 4. 一条命令启动
+### 4.1 访客：先读，再注册
 
-在项目根目录执行：
+官网从“世界很吵，你可以小声一点。”开始，每页只讲一件事。可用左右方向键 / PageUp / PageDown / Home / End，底部圆点、前后按钮或鼠标滚轮翻页；手机上左右轻扫。点击后继续按方向键仍可翻页，不需要先点空白。输入框内方向键、空格不抢；系统开启“减少动态效果”时内容立即显示且导航保持可用。
+
+隐私摘要写清：后端 SQLite 保存账户、对话与风险摘要；每次最多带入最近 20 条上下文。OpenClaw 微信私聊独立由 Gateway 处理并经腾讯及其配置的模型/工具；Dear 当前未部署该通道，网页不生成二维码。退出 Dear 只撤销登录，OpenClaw 授权在自身环境解除；记录不自动删除，目前没有用户自助删除/导出。
+
+### 4.2 门户：注册、登录与只读状态
+
+到第 07 页“见面”，点“去注册一个”或页签切换；用户名 3–32 位英文字母/数字/`_`/`-`，密码 8–128 位。注册成功后回登录页，用刚设置的账号密码登录。密码有显示/隐藏切换；错误会保留用户名并显示中文提示。
+
+登录后页面显示 Dear 官网账号、部署主机报告的 OpenClaw 只读状态、Gateway 官方步骤说明、刷新检查、退出登录、退出全部设备。网页无微信二维码、无生成二维码按钮、无微信密码输入；退出不删 Dear 聊天/风险记录，也不解除 OpenClaw 授权。“退出全部设备”使用确认框，不只清本地显示。手机表单较长可上下滑动，登录成功自动回到账号面板顶部。
+
+### 4.3 旧陪伴聊天应用
+
+根路径旧应用用于文字陪伴，交互与 agent v1.1 记忆/风险策略保留。它不在新官网视觉范围内，不用于微信授权。曾经旧公众号自动回复已停用。
+
+### 4.4 主理人运营台
+
+浏览器打开 `/admin.html`，使用部署环境中的管理员账号。五个区：
+
+- **总览**：注册用户、活跃会话、近 7 天新增、24 小时内到期；待跟进高风险提醒、最近动态、运行配置与 OpenClaw 未接入摘要。
+- **风险巡检**：全部/待跟进/已跟进筛选；只读高风险短摘要（≤80 字符）、风险类别、关联元数据与跟进人/时间。点“标记已跟进”只记录人工处理，不删事件；出现新危险表达会新建待跟进。标签不是诊断，筛查会漏报误报，紧急情况先确认现实安全并联系当地紧急援助（如 110/120、12356/12355）。
+- **用户**：只展示身份、注册时间、活跃会话数，不展示密码、邮箱或聊天正文；支持搜索和“全部下线”。确认对话框会说明：撤销该用户在全部设备的 Dear 官网会话，但保留账号、对话和风险事件，不解除 OpenClaw 授权。
+- **会话**：当前未过期官网会话，ID、用户、创建/到期时间和剩余；不列已退出或过期。
+- **OpenClaw**：只读证据与诚实边界。黑/白/信号橙大标题显示“OpenClaw 微信服务 / 尚未接入”时，CLI 未装或未连接；不会显示假连接或二维码。官网只报告就绪，不启动扫码/不发消息/不读凭据。
+
+退出后台只结束管理员浏览器会话；管理操作当前没有独立审计日志，后台不提供完整聊天下载。管理员改密码同步哈希，但旧管理员会话依靠到期或受控运维撤销。
+
+## 5. 验证
+
+以下命令在项目根目录；Windows 本机用 `python`，Linux/macOS/WSL 用 `python3`。
 
 ```bash
-python3 /home/tong/Dear/server.py
+PYTHONUTF8=1 python -m py_compile server.py backend/*.py backend/agent/*.py tests/*.py
+node --check docs/assets/deck.js
+node --check docs/assets/portal.js
+node --check docs/assets/admin.js
+PYTHONUTF8=1 python -m unittest discover -s tests -t . -v
 ```
 
-正常启动后会监听：
+当前后端回归套件期望 95 tests OK；已移除停用的公众号协议/运行时测试并归档历史文件。某次 Windows 套件可能偶发已有 socket 噪音，单个测试及下一次全量通过；以实际退出码和最终日志为准。
 
-- `http://0.0.0.0:8080`
+局域网试用机真实 Chromium 验收入口：`project-records/deliveries/final-nocturne/verify_release.py`，输出 `release_qa_result.txt`（147 checks）与截图。覆盖真实桌面/手机导航、rAF 动效、减少动效、注册/登录/退出/刷新、主题颜色切换、输入框焦点、OpenClaw只读状态、隐私页、后台真实管理员登录与风险跟进/全部下线。含合成测试账号与风险输入，不接真实微信/正式模型提供商。
 
----
+## 6. 故障排查
 
-## 5. 使用说明（从 0 到可聊天）
+- **端口占用**：改 `PORT`，或找到占用进程后停止；不要并行运行多个写同库的 Dear。
+- **模型调用失败**：核对 `.env` 的 API 地址/密钥/模型名、网络与上游日志；API key 仅留服务端，不要打印。门户注册与只读状态不依赖模型可用。
+- **登录后又掉线**：生产 HTTPS 需 `COOKIE_SECURE=true`；门户令牌只在当前标签页 `sessionStorage`，关闭标签或退出后清除。旧陪伴应用 Cookie 与后台 Cookie 独立。
+- **后台全部下线后号码又出现**：用户可重新登录；此操作不是封禁，也不删账号/对话/风险。
+- **官网显示未接入**：这是当前诚实状态。需要部署者另在 OpenClaw Gateway 机器安装 CLI/插件、启动官方扫码；仅在 Dear 配环境变量不会安装 Gateway，也不能伪造连接。
+- **页面字体或动效不同**：动效在 `prefers-reduced-motion: reduce` 下关闭；不同系统字体回退略有不同，截图以真实 Chromium 为准。
+- **后台误报或没事件**：初筛为关键词/正则，不替代专业评估；后台标记已跟进只记录人工动作，不证明现实安全。
 
-1. 浏览器打开：`http://服务器IP:8080/`（本机可用 `http://127.0.0.1:8080/`）
-2. 进入登录页后先注册账号，再登录
-3. 登录成功后进入聊天页，即可与小墨对话
-4. 页面支持：
-   - `Enter` 发送
-   - `Shift + Enter` 换行
-   - 退出当前会话 / 下线全部设备
-5. 聊天记录会按账号缓存在当前浏览器（本地缓存）
+## 7. 部署与当前边界
 
-### 5.1 主理人后台
+- 试用机：<https://192.168.0.115:8443/>（LAN、自签证书）。官网根 `/`，隐私 `/privacy.html`，后台 `/admin.html`，旧应用 `/app/`。实际为用户级 systemd/linger；没有公网域名或可信公共证书。
+- 试用模型：本机 llama.cpp + Qwen2.5-1.5B-Instruct Q4_K_M；仅链路测试，不是正式质量或安全评测。远程模型会把内容交给供应商。
+- Dear 服务端保存账号、会话、对话、风险摘要与只读状态观测；管理员/主机运维在授权范围内可见数据。没有用户自助删除/导出或正式留存到期；退出/解绑不自动删除。备份为同机未加密副本，需要另行保护。
+- OpenClaw 与真实微信消息流未安装、未连接、未收发实测。微信若启用，消息必经腾讯及 OpenClaw 配置的模型/工具；不能宣称“云端完全不可见”。
+- 当前没有登录限流/锁定、管理员操作审计、正式公网压测。开发/试用状态不代表已公网生产上线。
 
-1. 确认 `.env` 已设置 `ADMIN_USERNAME` 与 `ADMIN_PASSWORD`
-2. 重启服务
-3. 浏览器打开：`http://服务器IP:8080/admin`
-4. 使用管理员账号登录后，可查看：
-   - 用户总览
-   - 活跃会话列表
-   - 按用户下线全部设备
-   - 主 agent 版本与层配置只读巡检
+## 8. 二次开发入口
 
----
-
-## 6. 启动验证（推荐）
-
-> 当前服务不支持 `HEAD /`，所以建议用 `GET` 验证。
-
-### 6.1 首页验证
-
-```bash
-curl -i http://127.0.0.1:8080/
-```
-
-期望：HTTP 状态码 `200`。
-
-### 6.2 健康检查
-
-```bash
-curl -i http://127.0.0.1:8080/healthz
-```
-
-期望：HTTP 状态码 `200`。
-
----
-
-## 7. 常见问题排查
-
-### 7.1 报错：`OSError: [Errno 98] Address already in use`
-
-说明端口（默认 8080）已被占用。
-
-先查占用进程：
-
-```bash
-ss -ltnp | grep ':8080'
-```
-
-可选方案：
-
-- 结束占用进程后重启服务
-- 或临时改端口启动：
-
-```bash
-PORT=8090 python3 /home/tong/Dear/server.py
-```
-
-### 7.2 页面打开但聊天失败
-
-重点检查：
-
-- `.env` 中 `API_URL / API_KEY / MODEL_NAME` 是否正确
-- VPS 是否能访问上游模型服务
-- 服务端日志是否有上游请求报错
-
-### 7.3 登录后很快掉线
-
-重点检查：
-
-- `SESSION_TTL_HOURS` 是否设置过小
-- 反向代理与 `COOKIE_SECURE` 是否匹配（HTTP 场景下不应开 `COOKIE_SECURE=true`）
-
----
-
-## 8. 部署建议（简版）
-
-- 开发/测试：直接 `python3 server.py`
-- 线上：建议使用 `systemd` 或 `supervisor` 托管进程
-- Cloudflare 推荐只做域名映射/代理，业务逻辑留在 VPS 后端
-
----
-
-## 9. 给主理人的快速检查清单
-
-- [ ] `.env` 已配置并保存
-- [ ] `python3 server.py` 可启动
-- [ ] 首页 `GET /` 返回 200
-- [ ] `GET /healthz` 返回 200
-- [ ] 可完成注册、登录、发送消息、退出登录
+- 改官网动效/主题：`docs/assets/nocturne.css`（色彩与版式变量）、`docs/assets/deck.js`（翻页状态机，保持无第三方依赖）。
+- 改门户/后台 UI：`docs/assets/portal.js`、`docs/assets/admin.js`、`docs/assets/portal.css`、`docs/assets/admin.css`；数据合同在后端 `/api/portal/*`、`/api/admin/*`。
+- 改行为策略：`backend/agent/{versions,pipeline,scenes,policy,sanitize}.py`，不要随意改写核心人格文本。
+- 改微信接入方向：先设计 OpenClaw Gateway 的正式接口与授权/留存边界；Dear 现状是只读探测，不提供可复用的公众号机器人接入。
+- 部署与备份：`deploy/README.md` 与 `deploy/` 模板。提交前更新 CHANGELOG 与交付记录，不把密钥、真实密码或用户原始对话放入仓库。

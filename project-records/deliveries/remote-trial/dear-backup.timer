@@ -1,0 +1,11 @@
+[Unit]
+Description=Dear daily verified SQLite backup (user timer)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=dear-backup.service
+
+[Install]
+WantedBy=timers.target

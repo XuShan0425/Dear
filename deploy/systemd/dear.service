@@ -1,0 +1,48 @@
+[Unit]
+Description=Dear companion backend (single-process HTTP + optional WeChat worker)
+Documentation=file:/opt/dear/deploy/README.md
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=dear
+Group=dear
+WorkingDirectory=/opt/dear
+EnvironmentFile=/etc/dear/dear.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# 假设使用系统 Python 3.10+ 且代码位于 /opt/dear；路径不同时同步修改上方路径。
+ExecStart=/usr/bin/python3 /opt/dear/server.py
+Restart=on-failure
+RestartSec=3
+# 配置校验失败固定退出 2，不进行无意义重启。
+RestartPreventExitStatus=2
+# 应用收到 SIGTERM 后先停收新请求，再等待 worker 与已接收 HTTP 请求；须给收尾留出余量。
+KillSignal=SIGTERM
+TimeoutStopSec=125
+
+# 文件和权限收紧：只允许写数据目录，代码/系统/用户主目录只读或不可见。
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/dear
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dear
+
+[Install]
+WantedBy=multi-user.target

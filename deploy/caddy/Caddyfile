@@ -1,0 +1,34 @@
+# Dear 上线反代模板（Caddy v2）。占位 .invalid 不会通过公共证书验证。
+# 正式官网由 docs/ 同源托管；API 与旧聊天应用反代给只监听回环的 Python 后端。
+# 模板假定代码在 /opt/dear（systemd 模板 WorkingDirectory）；若使用其他绝对路径，同步修改下方 root。
+{$DEAR_DOMAIN:api.example.invalid} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /healthz {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /admin {
+		reverse_proxy 127.0.0.1:8080
+	}
+	# 旧陪伴应用保留在 /app/；handle_path 去掉前缀后由后端提供原页面。
+	handle /app {
+		redir /app/ 308
+	}
+	handle_path /app/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	# 正式官网、隐私政策与后台静态资源；不把 SQLite、项目记录或配置公开。
+	handle {
+		root * /opt/dear/docs
+		file_server
+	}
+}

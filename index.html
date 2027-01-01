@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
 这个文件实现什么功能：Dear 的单页聊天前端界面与基础交互。
-它负责什么：展示登录/注册页、展示聊天页、管理当前浏览器内的本地聊天缓存、调用鉴权与聊天接口。
+它负责什么：展示登录/注册页、展示聊天页、管理当前浏览器内的本地聊天缓存与 conversation_id、调用鉴权与聊天接口、展示后台返回的回复。
 它不负责什么：服务端鉴权、主 agent 推理、安全策略持久化、数据库读写。
 对外暴露什么：浏览器访问 `/` 或 `/index.html` 时渲染的页面与对 `/api/auth/*`、`/api/chat` 的前端请求。
 依赖哪些关键模块：后端认证接口、聊天接口，以及 localStorage。
@@ -1380,7 +1380,7 @@
         </div>
         <button id="authSubmit" class="auth-submit" type="button">登录</button>
         <p id="authMsg" class="auth-msg"></p>
-        <p class="auth-footnote">聊天内容只会按账号缓存在这台设备的浏览器里，方便你下次回来继续聊。退出登录时，也可以顺手把这份缓存清掉。</p>
+        <p class="auth-footnote">为了接续对话，Dear 服务端会保存这个账号最近的聊天内容；当前浏览器也会按账号缓存一份。退出登录时可以清理这台设备上的缓存，但不会删除服务端保存的对话。</p>
       </section>
     </section>
 
@@ -1403,7 +1403,7 @@
           <span class="send-btn-icon" aria-hidden="true">↗</span>
         </button>
       </div>
-      <p class="hint">聊天内容会按用户名缓存在当前浏览器里，方便你下次回来从这里继续。</p>
+      <p class="hint">最近对话由服务端记住，当前浏览器也会按账号缓存一份，方便你下次回来接着聊。</p>
     </footer>
   </main>
 
@@ -1642,7 +1642,7 @@
 
     // #下面代码实现的功能：退出当前会话并允许用户顺手清理本地缓存
     async function logout() {
-      const shouldClear = confirm("退出登录时，要不要顺手清理这个账号的本地聊天记录？");
+      const shouldClear = confirm("要顺手清理这个账号在当前浏览器里的聊天记录吗？（不会删除服务端保存的最近对话）");
       const key = storageKeyForCurrentUser();
       const conversationKey = conversationKeyForCurrentUser();
       await request("/api/auth/logout", { method: "POST" });
@@ -1842,6 +1842,7 @@
       if (!text) {
         return;
       }
+      const conversationStorageKey = conversationKeyForCurrentUser();
 
       triggerSendButtonKick();
 
@@ -1863,11 +1864,12 @@
           body: JSON.stringify({
             message: text,
             conversation_id: ensureConversationId(),
-            history: messages.map(({ role, content }) => ({ role, content })).slice(-HISTORY_LIMIT),
+            history: messages.slice(0, -1).map(({ role, content }) => ({ role, content })).slice(-HISTORY_LIMIT),
           }),
         });
         const data = await resp.json().catch(() => ({}));
         typingNode.remove();
+        // 服务端按 conversation_id 保存完整轮次；这里只回传“此前”的消息，避免把刚追加的当前消息重复当历史。
 
         if (!resp.ok) {
           if (resp.status === 401) {
@@ -1879,6 +1881,12 @@
             return;
           }
           throw new Error(data.error || "请求失败");
+        }
+
+        // 服务端可能为缺失或非法的本地会话标识新建并返回规范值；写回同一账号，避免后续每轮都新建会话。
+        const serverConversationId = typeof data.conversationId === "string" ? data.conversationId.trim() : "";
+        if (/^[A-Za-z0-9_-]{1,128}$/.test(serverConversationId) && serverConversationId !== loadConversationId()) {
+          localStorage.setItem(conversationStorageKey, serverConversationId);
         }
 
         appendMessage("assistant", data.reply || "我刚刚有点走神了。你愿意再说一次吗？");

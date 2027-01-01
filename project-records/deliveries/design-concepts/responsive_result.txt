@@ -1,0 +1,34 @@
+PASS paper desktop: authenticated dashboard with real portal.js
+PASS paper desktop: scroll to bottom reaches end inside slide
+PASS paper desktop: no visible horizontal scrolling
+PASS paper desktop: no page exceptions
+PASS paper mobile: real login form fits phone width
+PASS paper mobile: authenticated dashboard with real portal.js
+  mobile geometry: paper {"top": 0, "max": 808, "height": 1652, "client": 844, "overflowX": "hidden", "windowScroll": 0, "docWidth": 390}
+PASS paper mobile: no page-level horizontal scroll
+PASS paper mobile: dashboard scrolls in its own stage
+PASS paper mobile: final account explanation reachable
+PASS paper mobile: no page exceptions
+PASS qinglv desktop: authenticated dashboard with real portal.js
+PASS qinglv desktop: scroll to bottom reaches end inside slide
+PASS qinglv desktop: no visible horizontal scrolling
+PASS qinglv desktop: no page exceptions
+PASS qinglv mobile: real login form fits phone width
+PASS qinglv mobile: authenticated dashboard with real portal.js
+  mobile geometry: qinglv {"top": 0, "max": 765, "height": 1609, "client": 844, "overflowX": "hidden", "windowScroll": 0, "docWidth": 390}
+PASS qinglv mobile: no page-level horizontal scroll
+PASS qinglv mobile: dashboard scrolls in its own stage
+PASS qinglv mobile: final account explanation reachable
+PASS qinglv mobile: no page exceptions
+PASS nocturne desktop: authenticated dashboard with real portal.js
+PASS nocturne desktop: scroll to bottom reaches end inside slide
+PASS nocturne desktop: no visible horizontal scrolling
+PASS nocturne desktop: no page exceptions
+PASS nocturne mobile: real login form fits phone width
+PASS nocturne mobile: authenticated dashboard with real portal.js
+  mobile geometry: nocturne {"top": 0, "max": 747, "height": 1591, "client": 844, "overflowX": "hidden", "windowScroll": 0, "docWidth": 390}
+PASS nocturne mobile: no page-level horizontal scroll
+PASS nocturne mobile: dashboard scrolls in its own stage
+PASS nocturne mobile: final account explanation reachable
+PASS nocturne mobile: no page exceptions
+RESPONSIVE_PREVIEW_OK 30 checks

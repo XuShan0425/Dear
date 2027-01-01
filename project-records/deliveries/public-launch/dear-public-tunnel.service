@@ -1,0 +1,16 @@
+[Unit]
+Description=Dear temporary public HTTPS reverse tunnel (localhost.run free tier)
+Documentation=https://localhost.run/docs/
+After=network-online.target dear.service
+Wants=dear.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -R 80:localhost:8080 nokey@localhost.run
+StandardOutput=append:/home/tong/dear/logs/localhost-run.log
+StandardError=append:/home/tong/dear/logs/localhost-run.log
+Restart=on-failure
+RestartSec=8
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=Dear trial local language model (llama.cpp, loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/tong/dear
+EnvironmentFile=/home/tong/dear/config/dear.env
+ExecStart=/home/tong/dear/llama/llama-b13368/llama-server -m /home/tong/dear/models/qwen2.5-1.5b-q4km.gguf --alias dear-local --host 127.0.0.1 --port 11434 --ctx-size 8192 --threads 4 --threads-batch 4 --parallel 1 --no-webui --api-key ${API_KEY}
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+LimitNOFILE=4096
+Nice=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,614 @@
+/*
+ * 文件：docs/concepts/qinglv/style.css ·《青绿》视觉提案
+ * 实现什么：把首页做成七张可翻动的矿物色谱海报：石青、石绿、藤黄、蛤粉，用色块和大字讲清小墨是谁。
+ * 负责什么：提案专属的字体、色彩、版式、分镜动效、响应式与真实门户的浅色青绿主题。
+ * 不负责什么：不改 portal.js 的业务/认证逻辑，不加载任何远程字体、图片或统计。
+ * 对外暴露什么：仅在 .jade-world 内生效的视觉规则；沿用共享引擎的 .slide/.is-active/.reveal。
+ * 依赖：原始 portal.css（先在前面加载，保留真实表单与仪表盘结构），本文件只覆盖表现层。
+ * 配色寓意：石青=安静的深度，石绿=生长与呼吸，藤黄=被听见时的一点暖光，蛤粉=给信息留的空白。
+ */
+:root {
+  --jz-lapis: #0f5b74;
+  --jz-lapis-deep: #0b4054;
+  --jz-green: #1a7e72;
+  --jz-green-bright: #3aa391;
+  --jz-mint: #91cdb8;
+  --jz-gold: #efbf52;
+  --jz-gold-light: #f8d77f;
+  --jz-milk: #f5f0dc;
+  --jz-paper: #fbf7e9;
+  --jz-carbon: #163038;
+  --jz-gutter: clamp(24px, 5.1vw, 74px);
+  --jz-side: max(var(--jz-gutter), calc((100vw - 1320px) / 2));
+  --jz-sans: "Helvetica Neue", "Arial", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --jz-display: "Arial", "Helvetica Neue", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --jz-ease: cubic-bezier(.17, .84, .26, 1);
+}
+html:has(body.jade-world) { height: 100%; background: var(--jz-milk); }
+body.jade-world {
+  --mint: var(--jz-lapis); --mint-strong: var(--jz-lapis-deep); --amber: var(--jz-green); --focus: var(--jz-lapis);
+  --text-1: var(--jz-carbon); --text-2: #365157; --text-3: #587170;
+  height: 100svh; min-height: 0; margin: 0; overflow: hidden; position: relative; background: var(--jz-milk); background-image: none; background-attachment: scroll; color: var(--jz-carbon); font-family: var(--jz-sans); line-height: 1.7;
+}
+.jade-world *, .jade-world *::before, .jade-world *::after { box-sizing: border-box; }
+.jade-world ::selection { color: var(--jz-milk); background: var(--jz-green); }
+.jade-world a { color: inherit; }
+.jade-world button { font-family: var(--jz-sans); }
+.jade-world :focus-visible { outline: 2.5px solid var(--jz-lapis); outline-offset: 4px; border-radius: 4px; }
+.jade-world .j-skip { position: fixed; left: 1rem; top: .75rem; z-index: 300; transform: translateY(-200%); padding: .55rem 1rem; color: var(--jz-milk) !important; background: var(--jz-carbon); border-radius: 999px; font-weight: 700; text-decoration: none; }
+.jade-world .j-skip:focus { transform: translateY(0); }
+.j-paper-grain { position: fixed; inset: 0; z-index: 70; opacity: .075; pointer-events: none; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); background-size: 210px 210px; }
+
+/* ── 浮在色块上的统一标签：始终可读的导航与翻页 ───── */
+/* 只有可滚动的账户/窄屏隐私页需要在胶囊背后遮住滚上来的文字；颜色分别取自本页底色。 */
+.jade-world:has(#account.is-active) .jade-top::before,
+.jade-world:has(#privacy.is-active) .jade-top::before { content: ""; position: absolute; z-index: -1; top: -20px; left: 50%; width: 100vw; height: 124px; transform: translateX(-50%); pointer-events: none; }
+.jade-world:has(#account.is-active) .jade-top::before { background: linear-gradient(to bottom, #f2f1df 0, #f2f1df 90px, rgba(242, 241, 223, 0) 124px); }
+.jade-world:has(#privacy.is-active) .jade-top::before { background: linear-gradient(to bottom, #0d4e65 0, #0d4e65 90px, rgba(13, 78, 101, 0) 124px); }
+.jade-top { position: fixed; z-index: 90; top: 20px; left: 50%; width: min(calc(100% - (2 * var(--jz-gutter))), 1320px); height: 58px; padding: 0 10px 0 19px; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--jz-carbon); background: var(--jz-milk); border: 1.5px solid var(--jz-carbon); border-radius: 999px; box-shadow: 0 3px 0 rgba(11, 64, 84, .25); }
+.jade-brand { display: inline-flex; align-items: center; flex: none; color: var(--jz-carbon) !important; text-decoration: none; white-space: nowrap; }
+.jade-emblem { display: inline-flex; align-items: center; margin-right: 9px; }
+.jade-emblem i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.jade-emblem i:nth-child(1) { background: var(--jz-lapis); }
+.jade-emblem i:nth-child(2) { margin-left: -3px; background: var(--jz-green-bright); }
+.jade-emblem i:nth-child(3) { margin-left: -3px; background: var(--jz-gold); }
+.jade-brand-en { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-size: 21px; line-height: 1; letter-spacing: -.045em; }
+.jade-brand-slash { margin: 0 7px; color: var(--jz-green); font-weight: 900; font-size: 16px; }
+.jade-brand-cn { font-size: 14px; font-weight: 800; letter-spacing: .13em; }
+.jade-proposal { display: flex; align-items: center; gap: 9px; color: #34565a; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .17em; }
+.jade-proposal b { padding: 5px 8px; color: var(--jz-milk); background: var(--jz-lapis); border-radius: 999px; font-weight: 800; letter-spacing: .08em; }
+.jade-proposal i { margin-left: 3px; color: #618082; font-size: 9px; font-style: normal; font-weight: 600; letter-spacing: .2em; }
+.jade-nav { display: flex; align-items: center; gap: 8px; }
+.jade-nav a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; color: var(--jz-carbon); border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: .025em; text-decoration: none; transition: background-color .22s ease, color .22s ease; }
+.jade-nav a:hover { color: var(--jz-lapis); background: rgba(15, 91, 116, .08); }
+.jade-nav .jade-nav-cta { gap: 8px; padding: 0 15px; color: var(--jz-milk) !important; background: var(--jz-lapis); }
+.jade-nav .jade-nav-cta:hover { background: var(--jz-green); }
+.jade-nav-cta span { color: var(--jz-gold-light); font-size: 13px; }
+.jade-footer { position: fixed; z-index: 90; left: 50%; bottom: 20px; width: min(calc(100% - (2 * var(--jz-gutter))), 1320px); height: 58px; padding: 0 10px 0 20px; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; color: var(--jz-milk); background: var(--jz-carbon); border-radius: 999px; box-shadow: 0 4px 0 rgba(11, 64, 84, .21); }
+.jade-counter { display: inline-flex; align-items: center; gap: 6px; color: var(--jz-milk); font-family: "Arial", "Helvetica Neue", sans-serif; font-size: 12px; font-weight: 900; line-height: 1; letter-spacing: .07em; font-variant-numeric: tabular-nums; }
+.jade-counter i { color: var(--jz-gold); font-style: normal; font-weight: 600; }
+.jade-counter span:last-child { color: rgba(245, 240, 220, .52); font-weight: 600; }
+.jade-dots { display: flex; align-items: center; justify-content: center; gap: 0; }
+.jade-dots .deck-dot { position: relative; display: block; width: 25px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.jade-dots .deck-dot > span { position: absolute; top: 50%; left: 3px; right: 3px; height: 3px; margin-top: -1.5px; border-radius: 999px; background: rgba(245, 240, 220, .25); transition: background-color .25s ease, transform .25s ease; }
+.jade-dots .deck-dot:hover > span { background: rgba(245, 240, 220, .66); }
+.jade-dots .deck-dot.is-active > span { background: var(--jz-gold); transform: scaleY(1.35); }
+.jade-dots .deck-dot:focus-visible { outline-color: var(--jz-gold); }
+.jade-turn { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.jade-turn-hint { margin-right: 7px; color: rgba(245, 240, 220, .56); font-size: 10px; font-weight: 600; letter-spacing: .12em; }
+.j-turn-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--jz-milk); background: transparent; border: 1.5px solid rgba(245, 240, 220, .36); border-radius: 50%; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease; }
+.j-turn-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.j-turn-btn:hover:not(:disabled) { color: var(--jz-gold-light); border-color: var(--jz-gold-light); background: rgba(255, 255, 255, .06); }
+.j-turn-btn--fill { color: var(--jz-carbon); background: var(--jz-gold); border-color: var(--jz-gold); }
+.j-turn-btn--fill:hover:not(:disabled) { color: var(--jz-carbon); background: var(--jz-gold-light); border-color: var(--jz-gold-light); }
+.j-turn-btn:disabled { opacity: .24; cursor: default; }
+.jade-progress { position: fixed; z-index: 95; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(22, 48, 56, .25); pointer-events: none; }
+.jade-progress i { display: block; width: 100%; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--jz-gold); transition: transform .56s var(--jz-ease); }
+
+/* ── 七张海报的舞台 ──────────────────────────────── */
+.jade-deck { position: relative; z-index: 2; height: 100svh; overflow: hidden; outline: none; }
+.jade-deck .slide { position: absolute; inset: 0; padding: 148px var(--jade-side, var(--jz-side)) 114px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; color: var(--jz-carbon); opacity: 0; visibility: hidden; pointer-events: none; z-index: 0; }
+.deck-js .jade-deck .slide { opacity: 0; visibility: hidden; pointer-events: none; }
+.deck-js .jade-deck .slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; transition: opacity .4s ease; }
+.jade-world .slide::-webkit-scrollbar { width: 4px; }
+.jade-world .slide::-webkit-scrollbar-thumb { background: rgba(22, 48, 56, .24); }
+.jade-world .slide.is-active .reveal { animation: jz-rise .8s var(--jz-ease) both; animation-delay: var(--jz-delay, .12s); }
+@keyframes jz-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.jade-display { color: inherit; font-family: var(--jz-display); font-size: clamp(4.15rem, 7.8vw, 7.5rem); font-weight: 900; line-height: 1.035; letter-spacing: -.07em; }
+.jade-index { display: flex; align-items: center; gap: 9px; font-family: "Arial", "Helvetica Neue", sans-serif; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: .18em; color: #48666a; }
+.jade-index span { color: var(--jz-lapis); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.jade-index i { display: block; width: 27px; height: 1.5px; background: currentColor; opacity: .55; }
+.jade-index small { font-family: var(--jz-sans); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.jade-index--light { color: rgba(245, 240, 220, .7); }
+.jade-index--light span { color: var(--jz-gold-light); }
+.jade-kicker { display: flex; align-items: center; gap: 9px; color: #36575a; font-size: 12px; font-weight: 800; line-height: 1.6; letter-spacing: .15em; }
+.jade-kicker::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--jz-green-bright); }
+.jade-kicker--light { color: #f1ebd0; }
+.jade-kicker--light::before { background: var(--jz-gold); }
+.jade-tiny { margin-top: 23px; color: #557478; font-size: 11.5px; font-weight: 500; line-height: 1.8; letter-spacing: .04em; }
+
+/* ── 01 青绿封面 ─────────────────────────────────── */
+.jade-cover { background: var(--jz-lapis); color: var(--jz-milk); display: flex; align-items: center; padding-top: 118px; padding-bottom: 106px; }
+.jade-cover-copy { position: relative; z-index: 4; padding-bottom: 4px; }
+.jade-eyebrow { opacity: 0; }
+.jade-eyebrow span { display: inline-flex; align-items: center; padding: 6px 15px 5px; color: #f8ecc9; border: 1.5px solid rgba(248, 231, 181, .58); border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.6; letter-spacing: .16em; }
+.jade-cover-title { margin-top: 26px; color: var(--jz-milk); font-family: var(--jz-display); font-size: clamp(4.5rem, 9.55vw, 9.25rem); font-weight: 900; line-height: 1.035; letter-spacing: -.075em; }
+.jade-cover-title span { display: block; width: max-content; opacity: 0; }
+.jade-cover-title span:nth-child(1) { --jz-d: .24s; }
+.jade-cover-title span:nth-child(2) { --jz-d: .38s; }
+.jade-cover-title span:nth-child(3) { --jz-d: .52s; }
+.jade-cover.is-active .jade-eyebrow { animation: jz-rise .7s var(--jz-ease) .1s both; }
+.jade-cover.is-active .jade-cover-title span { animation: jz-slam .95s var(--jz-ease) var(--jz-d) both; }
+@keyframes jz-slam { from { opacity: 0; transform: translateY(.36em); } to { opacity: 1; transform: translateY(0); } }
+.jade-signature { display: flex; align-items: flex-start; gap: 14px; margin-top: clamp(29px, 4.5vh, 41px); opacity: 0; }
+.jade-cover.is-active .jade-signature { animation: jz-rise .8s var(--jz-ease) .88s both; }
+.jade-sig-rule { display: block; flex: none; width: 43px; height: 3px; margin-top: 9px; border-radius: 999px; background: var(--jz-gold); }
+.jade-signature p { display: flex; flex-direction: column; }
+.jade-signature strong { color: var(--jz-milk); font-family: var(--jz-display); font-size: 17px; font-weight: 900; line-height: 1.35; letter-spacing: .055em; }
+.jade-signature small { margin-top: 3px; color: rgba(245, 240, 220, .8); font-size: 12px; font-weight: 500; line-height: 1.65; letter-spacing: .12em; }
+.jade-cover-art { position: absolute; z-index: 1; right: -4.8vw; bottom: -36px; width: min(57vw, 810px); opacity: 0; pointer-events: none; }
+.jade-cover.is-active .jade-cover-art { animation: jz-art-in 1.25s var(--jz-ease) .08s both; }
+@keyframes jz-art-in { from { opacity: 0; transform: translate(18px, 23px); } to { opacity: 1; transform: translate(0, 0); } }
+.jade-cover-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.j-sun { transform-origin: 512px 199px; }
+.jade-cover.is-active .j-sun { animation: jz-sun 1.4s var(--jz-ease) .25s both; }
+@keyframes jz-sun { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+.j-peak--back { opacity: .9; }
+.j-contour { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.jade-cover-side { position: absolute; z-index: 4; right: var(--jz-side); top: 105px; writing-mode: vertical-rl; color: rgba(245, 240, 220, .62); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .26em; opacity: 0; }
+.jade-cover.is-active .jade-cover-side { animation: jz-fade-in 1.1s ease 1.1s both; }
+@keyframes jz-fade-in { from { opacity: 0; } to { opacity: .82; } }
+
+/* ── 02 认识：大字与双峰 ─────────────────────────── */
+.jade-meet { background: var(--jz-milk); color: var(--jz-carbon); overflow: hidden; }
+.jade-meet-copy { position: relative; z-index: 3; width: min(64%, 820px); margin-top: 24px; }
+.jade-meet-copy .jade-kicker { margin-top: 21px; }
+.jade-meet-copy .jade-display { margin-top: 16px; }
+.jade-display > span { color: var(--jz-lapis); }
+.jade-meet-not { margin-top: 29px; color: #2d4d53; font-size: clamp(.96rem, 1.35vw, 1.22rem); font-weight: 600; line-height: 1.9; letter-spacing: .015em; }
+.jade-meet-is { position: relative; margin-top: 24px; color: var(--jz-carbon); font-size: clamp(1.18rem, 1.68vw, 1.6rem); font-weight: 600; line-height: 1.68; letter-spacing: .015em; }
+.jade-meet-is > span { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 9px; vertical-align: 3px; color: var(--jz-milk); background: var(--jz-lapis); border-radius: 50%; font-family: "Arial", sans-serif; font-size: 10px; font-weight: 900; line-height: 1; letter-spacing: 0; }
+.jade-meet-is strong { color: var(--jz-green); font-weight: 900; letter-spacing: .025em; }
+.jade-meet-art { position: absolute; z-index: 2; right: var(--jz-side); top: 202px; width: min(38.5vw, 512px); }
+.jade-meet-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.jade-art-label { display: inline-block; margin: 0 0 9px 21px; padding: 5px 12px 4px; color: var(--jz-milk); background: var(--jz-carbon); border-radius: 5px; font-size: 10px; font-weight: 700; line-height: 1.7; letter-spacing: .17em; transform: rotate(-3.5deg); }
+.jade-meet-tag { position: absolute; right: var(--jz-side); bottom: 104px; color: rgba(22, 48, 56, .42); font-family: "Arial Black", Arial, sans-serif; font-size: 10px; font-weight: 900; line-height: 1; letter-spacing: .18em; }
+.jade-meet-copy .jade-kicker { --jz-delay: .06s; }
+.jade-meet-copy .jade-display { --jz-delay: .15s; }
+.jade-meet-not { --jz-delay: .3s; }
+.jade-meet-is { --jz-delay: .43s; }
+.jade-tiny { --jz-delay: .57s; }
+.jade-meet-art { --jz-delay: .2s; }
+
+/* ── 03 说话：整片藤黄上的三张便签 ───────────────── */
+.jade-talk { position: relative; background: var(--jz-gold); color: var(--jz-carbon); overflow: hidden; }
+.jade-talk-head { position: relative; z-index: 3; width: 56%; }
+.jade-talk-head .jade-display { margin-top: 15px; font-size: clamp(4.25rem, 8.25vw, 8rem); line-height: 1.01; }
+.jade-talk .jade-kicker { color: #2a4a4b; }
+.jade-talk .jade-kicker::before { background: var(--jz-carbon); }
+.j-outline { color: var(--jz-lapis); }
+.jade-talk-lead { margin-top: 25px; color: #2e4848; font-size: clamp(.9rem, 1.07vw, 1.04rem); font-weight: 600; line-height: 1.9; letter-spacing: .025em; }
+.jade-talk-head .jade-kicker { --jz-delay: .06s; }
+.jade-talk-head .jade-display { --jz-delay: .14s; }
+.jade-talk-lead { --jz-delay: .3s; }
+.jade-notes { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.jade-note { position: absolute; opacity: 0; }
+.jn-a { top: 199px; right: 10.2%; display: flex; align-items: center; justify-content: center; width: 154px; height: 108px; color: var(--jz-milk); background: var(--jz-lapis); border-radius: 25px 25px 25px 6px; transform: rotate(5deg); }
+.jn-a p { font-family: var(--jz-display); font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: .04em; }
+.jn-mark { position: absolute; left: 13px; top: 1px; color: var(--jz-gold-light); font-family: Georgia, serif; font-size: 52px; font-weight: 700; line-height: 1; opacity: .92; }
+.jn-b { top: 333px; right: 6.2%; width: min(27vw, 350px); padding: 20px 27px 21px; color: var(--jz-milk); background: var(--jz-green); border-radius: 6px 26px 26px 26px; transform: rotate(-2.6deg); }
+.jn-b p { font-size: clamp(1.08rem, 1.59vw, 1.48rem); font-weight: 700; line-height: 1.68; letter-spacing: .03em; }
+.jn-c { top: 497px; right: 14.5%; width: min(23vw, 294px); padding: 18px 25px 20px; color: var(--jz-milk); background: var(--jz-carbon); border-radius: 26px 26px 7px 26px; transform: rotate(2.5deg); }
+.jn-c p { font-size: clamp(1.04rem, 1.48vw, 1.38rem); font-weight: 600; line-height: 1.7; letter-spacing: .045em; }
+.jn-dot { position: absolute; left: 14px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--jz-gold); }
+.jade-deck .jade-talk.is-active .jade-note.reveal { animation-name: jz-note-a; animation-duration: .82s; }
+.jade-deck .jade-talk.is-active .jade-note.jn-b.reveal { animation-name: jz-note-b; }
+.jade-deck .jade-talk.is-active .jade-note.jn-c.reveal { animation-name: jz-note-c; }
+.jn-a { --jz-delay: .43s; } .jn-b { --jz-delay: .61s; } .jn-c { --jz-delay: .78s; }
+@keyframes jz-note-a { from { opacity: 0; transform: translateY(21px) rotate(-4deg) scale(.92); } to { opacity: 1; transform: translateY(0) rotate(5deg) scale(1); } }
+@keyframes jz-note-b { from { opacity: 0; transform: translateY(21px) rotate(2deg) scale(.95); } to { opacity: 1; transform: translateY(0) rotate(-2.6deg) scale(1); } }
+@keyframes jz-note-c { from { opacity: 0; transform: translateY(21px) rotate(-2deg) scale(.95); } to { opacity: 1; transform: translateY(0) rotate(2.5deg) scale(1); } }
+.jade-orbit { position: absolute; z-index: 1; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+.jade-orbit--one { right: -188px; top: 95px; width: 610px; height: 610px; border: 2px solid rgba(15, 91, 116, .13); }
+.jade-orbit--two { right: 380px; bottom: -270px; width: 430px; height: 430px; border: 2px solid rgba(245, 240, 220, .34); }
+
+/* ── 04 倾听：一片石绿，一个声音的回响 ───────────── */
+.jade-listen { position: relative; background: var(--jz-green); color: var(--jz-milk); overflow: hidden; }
+.jade-listen-copy { position: relative; z-index: 3; }
+.jade-listen-copy .jade-display { margin-top: 19px; color: var(--jz-milk); font-size: clamp(5.2rem, 12.25vw, 11.9rem); line-height: .97; letter-spacing: -.075em; }
+.jade-listen-copy .jade-kicker { margin-top: 20px; --jz-delay: .07s; }
+.jade-listen-title { --jz-delay: .16s; }
+.jade-listen-signal { position: absolute; z-index: 1; right: 8.5%; top: 189px; width: 360px; height: 360px; pointer-events: none; }
+.jl-orb { position: absolute; left: 50%; top: 50%; width: 142px; height: 142px; margin: -71px 0 0 -71px; border-radius: 50%; background: radial-gradient(circle at 35% 29%, #ffe9a8 0%, #f4c658 55%, #e5aa39 100%); box-shadow: 0 0 0 9px rgba(246, 201, 90, .12), 0 32px 54px -20px rgba(4, 54, 48, .52); }
+.jl-wave { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1.5px solid rgba(246, 208, 114, .48); transform: translate(-50%, -50%); }
+.jl-wave--1 { width: 218px; height: 218px; border-color: rgba(246, 208, 114, .64); }
+.jl-wave--2 { width: 296px; height: 296px; border-color: rgba(246, 208, 114, .42); }
+.jl-wave--3 { width: 382px; height: 382px; border-color: rgba(246, 208, 114, .24); }
+.jade-listen.is-active .jl-orb { animation: jz-orb-in .95s var(--jz-ease) .32s both; }
+@keyframes jz-orb-in { from { opacity: 0; transform: scale(.58); } to { opacity: 1; transform: scale(1); } }
+.jade-listen.is-active .jl-wave--1 { animation: jz-pulse 5s ease-in-out .9s infinite; }
+.jade-listen.is-active .jl-wave--2 { animation: jz-pulse 5s ease-in-out 1.25s infinite; }
+.jade-listen.is-active .jl-wave--3 { animation: jz-pulse 5s ease-in-out 1.6s infinite; }
+@keyframes jz-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 50% { transform: translate(-50%, -50%) scale(1.055); opacity: .58; } }
+.jade-listen-list { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(21px, 2.5vw, 36px); max-width: 1100px; margin: clamp(32px, 5.6vh, 53px) 0 0; padding: 0; list-style: none; }
+.jade-listen-list li { display: flex; align-items: baseline; gap: 11px; padding-top: 13px; border-top: 1.5px solid rgba(245, 240, 220, .4); }
+.jade-listen-list li:nth-child(1) { --jz-delay: .41s; } .jade-listen-list li:nth-child(2) { --jz-delay: .53s; } .jade-listen-list li:nth-child(3) { --jz-delay: .65s; }
+.jade-listen-list li > span { flex: none; color: var(--jz-gold-light); font-family: "Arial", sans-serif; font-size: 10px; font-weight: 900; line-height: 1.4; letter-spacing: .06em; }
+.jade-listen-list p { color: #f1ecd3; font-size: clamp(.93rem, 1.47vw, 1.38rem); font-weight: 600; line-height: 1.7; letter-spacing: .025em; }
+.jade-listen-list strong { color: var(--jz-gold-light); font-weight: 900; letter-spacing: .04em; }
+
+/* ── 05 开始：三张色票是一条路径 ─────────────────── */
+.jade-start { background: var(--jz-milk); color: var(--jz-carbon); padding-top: 140px; }
+.jade-start-head .jade-display { margin-top: 14px; font-size: clamp(3.25rem, 5.9vw, 5.95rem); line-height: 1.04; }
+.jade-start-head .jade-kicker { --jz-delay: .06s; }
+.jade-start-head .jade-display { --jz-delay: .14s; }
+.jade-start-status { display: inline-flex; align-items: center; gap: 9px; margin-top: 13px; padding: 5px 13px 4px 11px; color: #2b5557; background: rgba(26, 126, 114, .085); border: 1px solid rgba(26, 126, 114, .26); border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.8; letter-spacing: .025em; --jz-delay: .26s; }
+.jade-start-status > span { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--jz-green-bright); }
+.jade-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(15px, 1.9vw, 25px); margin: clamp(22px, 3.7vh, 32px) 0 0; padding: 0; list-style: none; }
+.jade-step { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: clamp(252px, 34vh, 302px); padding: clamp(19px, 2.1vw, 25px) clamp(19px, 2.25vw, 28px) clamp(18px, 2vw, 23px); overflow: hidden; border-radius: 29px; }
+.jade-step:nth-child(1) { --jz-delay: .34s; } .jade-step:nth-child(2) { --jz-delay: .46s; } .jade-step:nth-child(3) { --jz-delay: .58s; }
+.js-blue { color: var(--jz-milk); background: var(--jz-lapis); }
+.js-green { color: var(--jz-milk); background: var(--jz-green); }
+.js-gold { color: var(--jz-carbon); background: var(--jz-gold); }
+.js-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.js-no { margin-top: 6px; font-family: "Arial", "Helvetica Neue", sans-serif; font-size: 13px; font-weight: 900; line-height: 1; letter-spacing: .08em; }
+.js-glyph { display: grid; place-items: center; flex: none; width: 61px; height: 61px; border: 2px solid currentColor; border-radius: 50%; font-family: "Songti SC", "SimSun", "STSong", serif; font-size: 34px; font-weight: 700; line-height: 1; }
+.jade-step h3 { max-width: 100%; margin-top: clamp(19px, 3vh, 31px); color: inherit; font-family: var(--jz-display); font-size: clamp(1.32rem, 1.83vw, 1.79rem); font-weight: 900; line-height: 1.35; letter-spacing: -.035em; }
+.jade-step p { max-width: 21em; margin-top: 10px; color: inherit; font-size: clamp(.81rem, .98vw, .91rem); font-weight: 500; line-height: 1.85; letter-spacing: .02em; opacity: .94; }
+.js-arrow { align-self: flex-end; margin-top: auto; font-family: Arial, sans-serif; font-size: 29px; font-weight: 400; line-height: 1; opacity: .82; transition: transform .25s var(--jz-ease); }
+.jade-step:hover .js-arrow { transform: translate(4px, 4px); }
+.jade-start-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px 24px; margin-top: clamp(20px, 3.1vh, 28px); --jz-delay: .72s; }
+.jade-start-foot p { color: #294b4e; font-size: clamp(.9rem, 1.06vw, 1.02rem); font-weight: 800; letter-spacing: .04em; }
+.jade-pill-cta { display: inline-flex; align-items: center; gap: 11px; padding: 11px 20px 10px; color: var(--jz-milk) !important; background: var(--jz-carbon); border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.6; letter-spacing: .055em; text-decoration: none; transition: background-color .22s ease, transform .22s var(--jz-ease); }
+.jade-pill-cta span { color: var(--jz-gold-light); font-size: 17px; line-height: 1; transition: transform .22s var(--jz-ease); }
+.jade-pill-cta:hover { background: var(--jz-lapis); transform: translateY(-2px); }
+.jade-pill-cta:hover span { transform: translateX(3px); }
+
+/* ── 06 隐私：用标本标签的秩序讲明白 ─────────────── */
+.jade-privacy { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); column-gap: clamp(36px, 5.2vw, 86px); align-content: start; padding-top: 174px; background: #0d4e65; color: var(--jz-milk); position: relative; overflow-x: hidden; }
+.jade-privacy::before { content: ""; position: absolute; right: -170px; top: -190px; width: 520px; height: 520px; border: 1.5px solid rgba(248, 215, 127, .13); border-radius: 50%; pointer-events: none; }
+.jade-privacy > .jade-index { position: absolute; top: 131px; left: var(--jz-side); z-index: 3; }
+.jade-privacy-copy { grid-column: 1; position: relative; z-index: 2; }
+.jade-privacy-copy .jade-display { margin-top: 15px; color: var(--jz-milk); font-size: clamp(3.4rem, 5.5vw, 5.6rem); line-height: 1.06; }
+.jade-privacy-lead { margin-top: 22px; color: #d7e5dd; font-size: clamp(.88rem, 1.07vw, 1.04rem); font-weight: 500; line-height: 1.95; letter-spacing: .025em; }
+.jade-privacy-copy .jade-kicker { --jz-delay: .07s; } .jade-privacy-copy .jade-display { --jz-delay: .15s; } .jade-privacy-lead { --jz-delay: .28s; }
+.jade-privacy-cta { display: inline-flex; align-items: center; gap: 11px; margin-top: 27px; padding: 10px 18px 9px; color: var(--jz-carbon) !important; background: var(--jz-gold); border-radius: 999px; font-size: 12.5px; font-weight: 800; line-height: 1.6; letter-spacing: .05em; text-decoration: none; transition: background-color .22s ease, transform .22s ease; --jz-delay: .41s; }
+.jade-privacy-cta span { font-size: 15px; line-height: 1; }
+.jade-privacy-cta:hover { background: var(--jz-gold-light); transform: translateY(-2px); }
+.jade-facts { grid-column: 2; position: relative; z-index: 2; }
+.jade-fact { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 15px; padding: 19px 0 20px; border-top: 1px solid rgba(245, 240, 220, .26); }
+.jade-fact:first-child { padding-top: 2px; border-top-color: transparent; }
+.jade-fact:nth-child(2) { --jz-delay: .31s; } .jade-fact:nth-child(3) { --jz-delay: .45s; }
+.jf-no { display: grid; place-items: center; width: 36px; height: 36px; margin-top: 1px; color: var(--jz-carbon); background: var(--jz-gold); border-radius: 50%; font-family: "Arial", sans-serif; font-size: 11px; font-weight: 900; line-height: 1; letter-spacing: .02em; }
+.jf-no--mint { background: var(--jz-mint); }
+.jade-fact h3 { margin-bottom: 6px; color: var(--jz-milk); font-family: var(--jz-display); font-size: clamp(1.15rem, 1.48vw, 1.48rem); font-weight: 900; line-height: 1.45; letter-spacing: -.01em; }
+.jade-fact p { color: #d4e2db; font-size: clamp(.82rem, .99vw, .94rem); font-weight: 500; line-height: 1.88; letter-spacing: .015em; }
+.jade-fact strong { color: var(--jz-gold-light); font-weight: 900; }
+.jade-privacy-note { grid-column: 2; position: relative; z-index: 2; margin-top: 11px; padding-left: 13px; border-left: 3px solid var(--jz-gold); color: rgba(245, 240, 220, .67); font-size: 10.5px; font-weight: 500; line-height: 1.88; letter-spacing: .025em; --jz-delay: .58s; }
+
+/* ── 07 账户：浅色门户，色票延续到真实控件 ───────── */
+.jade-account { padding-top: 128px; padding-bottom: 130px; background: #f2f1df; color: var(--jz-carbon); position: relative; }
+.jade-account::before { content: ""; position: absolute; z-index: 0; right: -140px; top: -150px; width: 490px; height: 490px; border-radius: 50%; background: rgba(239, 191, 82, .22); pointer-events: none; }
+.jade-account-layout { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.22fr); align-items: start; gap: clamp(32px, 4.6vw, 73px); }
+.jade-account-editorial { position: sticky; top: 0; padding-top: 18px; }
+.jade-account-editorial .jade-kicker { margin-top: 25px; --jz-delay: .07s; }
+.jade-account-editorial .jade-display { margin-top: 13px; font-size: clamp(2.9rem, 4.9vw, 5.05rem); line-height: 1.08; letter-spacing: -.075em; --jz-delay: .15s; }
+.j-marker { color: var(--jz-lapis); background: linear-gradient(transparent 76%, rgba(239, 191, 82, .78) 76%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.jade-account-lead { max-width: 23em; margin-top: 22px; color: #36555a; font-size: 14px; font-weight: 500; line-height: 1.95; letter-spacing: .035em; --jz-delay: .28s; }
+.jade-account-quote { display: flex; gap: 13px; margin-top: clamp(22px, 3.8vh, 36px); --jz-delay: .41s; }
+.jade-account-quote > span { flex: none; width: 5px; border-radius: 999px; background: var(--jz-gold); }
+.jade-account-quote p { color: var(--jz-lapis); font-size: clamp(1.03rem, 1.4vw, 1.28rem); font-weight: 800; line-height: 1.75; letter-spacing: .06em; }
+.jade-account-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 21px; padding-bottom: 2px; color: var(--jz-carbon) !important; border-bottom: 2px solid var(--jz-green-bright); font-size: 12.5px; font-weight: 800; line-height: 1.8; letter-spacing: .04em; text-decoration: none; --jz-delay: .52s; }
+.jade-account-link span { color: var(--jz-lapis); }
+.jade-account-link:hover { color: var(--jz-lapis) !important; border-color: var(--jz-lapis); }
+.jade-account-stage { --jz-delay: .22s; }
+.jade-stage-label { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 2px solid var(--jz-carbon); color: #2e5559; font-family: "Arial", "Helvetica Neue", sans-serif; font-size: 10px; font-weight: 800; line-height: 1.5; letter-spacing: .16em; }
+.jade-stage-label span { display: inline-flex; align-items: center; gap: 7px; }
+.jade-stage-label i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--jz-green-bright); }
+.jade-stage-label span:last-child { color: #557579; font-weight: 700; letter-spacing: .11em; }
+.jade-stage-foot { margin-top: 14px; color: #597478; font-size: 10.5px; font-weight: 500; line-height: 1.8; letter-spacing: .04em; }
+#account-app { min-height: 250px; }
+.jade-world .account-shell {
+  --ink-950: #f2f1df; --ink-900: #fbf7e9; --ink-800: #e5ebda;
+  --text-1: #163038; --text-2: #365157; --text-3: #597276;
+  --mint: #0f5b74; --mint-strong: #0b4054; --amber: #0f5b74; --amber-soft: #0b4054;
+  --danger: #a33b2d; --danger-bg: rgba(163, 59, 45, .075); --focus: #0f5b74;
+  --line: rgba(22, 48, 56, .16); --line-soft: rgba(22, 48, 56, .085); --card: #fbf7e9;
+  --font-sans: var(--jz-sans); --font-serif: var(--jz-display); --font-mono: "Consolas", "Courier New", monospace;
+  --radius-lg: 26px; --radius-md: 20px; --radius-sm: 14px; --shadow-card: none;
+  width: 100%; max-width: 100%; margin: 0; color: var(--jz-carbon); font-family: var(--jz-sans); text-align: left;
+}
+.jade-world .account-shell.is-app { max-width: 100%; }
+.account-shell .paper-card { overflow: hidden; padding: clamp(1.28rem, 2.45vw, 2rem); color: var(--jz-carbon); background: var(--jz-paper); border: 2px solid var(--jz-carbon); border-radius: 26px; box-shadow: 7px 7px 0 var(--jz-gold); backdrop-filter: none; }
+.account-shell .paper-card::before { display: none; }
+.account-shell .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: .55rem; color: var(--jz-lapis); font-family: var(--jz-sans); font-size: .67rem; font-weight: 900; line-height: 1.6; letter-spacing: .17em; }
+.account-shell .eyebrow::before { content: ""; display: block; width: 8px; height: 8px; background: var(--jz-green-bright); border-radius: 50%; }
+.account-shell .auth-intro { margin-bottom: 1.12rem; }
+.account-shell .auth-intro h3 { margin-bottom: .38rem; color: var(--jz-carbon); font-family: var(--jz-display); font-size: clamp(1.58rem, 2.2vw, 1.98rem); font-weight: 900; line-height: 1.35; letter-spacing: -.045em; }
+.account-shell .auth-intro p { color: #49656a; font-size: .85rem; font-weight: 500; line-height: 1.85; }
+.account-shell .auth-tabs { display: inline-flex; gap: 3px; margin-bottom: 1.15rem; padding: 4px; background: #e4ebd9; border: 1.5px solid rgba(22, 48, 56, .17); border-radius: 999px; }
+.account-shell .auth-tab { flex: 0 0 auto; min-height: 37px; padding: .38rem 1.15rem .33rem; color: #45666a; background: transparent; border-radius: 999px; box-shadow: none; font-family: var(--jz-sans); font-size: .94rem; font-weight: 800; line-height: 1.45; letter-spacing: .07em; }
+.account-shell .auth-tab:hover:not(:disabled) { color: var(--jz-lapis); }
+.account-shell .auth-tab[aria-selected="true"] { color: var(--jz-milk); background: var(--jz-lapis); box-shadow: none; }
+.account-shell .auth-panel { outline: none; }
+.account-shell .auth-form { gap: .86rem; }
+.account-shell .field { gap: .3rem; }
+.account-shell .field label { color: #284b50; font-family: var(--jz-sans); font-size: .81rem; font-weight: 800; line-height: 1.6; letter-spacing: .05em; }
+.account-shell .field input[type="text"], .account-shell .field input[type="password"] { min-height: 47px; padding: .65rem .9rem; color: var(--jz-carbon); caret-color: var(--jz-lapis); background: #fffdf5; border: 1.5px solid #b8c9be; border-radius: 14px; box-shadow: none; font-family: var(--jz-sans); font-size: .96rem; line-height: 1.5; }
+.account-shell .field input::placeholder { color: #7d9690; opacity: 1; }
+.account-shell .field input[type="text"]:hover, .account-shell .field input[type="password"]:hover { border-color: #6e9b98; }
+.account-shell .field input[type="text"]:focus, .account-shell .field input[type="password"]:focus { outline: none; border-color: var(--jz-lapis); box-shadow: 0 0 0 3px rgba(15, 91, 116, .15); }
+.account-shell .field input[aria-invalid="true"] { border-color: #a33b2d; box-shadow: 0 0 0 3px rgba(163, 59, 45, .11); }
+.account-shell .field-hint { color: #627d7b; font-size: .77rem; font-weight: 500; line-height: 1.75; }
+.account-shell .pw-toggle { right: .38rem; min-width: 3rem; min-height: 32px; padding: .2rem .5rem; color: var(--jz-lapis); background: #e8efe2; border: 1px solid #c2d5c8; border-radius: 999px; font-family: var(--jz-sans); font-size: .76rem; font-weight: 700; line-height: 1; }
+.account-shell .pw-toggle:hover { color: var(--jz-carbon); background: #dce9df; }
+.account-shell .btn { min-height: 46px; border-radius: 999px; font-family: var(--jz-sans); font-weight: 800; letter-spacing: .055em; transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease; }
+.account-shell .btn-primary { color: var(--jz-milk); background: var(--jz-lapis); border: 1.5px solid var(--jz-lapis); box-shadow: 0 4px 0 #0a3d50; }
+.account-shell .btn-primary:hover:not(:disabled) { color: #fffbed; background: #176c86; border-color: #176c86; box-shadow: 0 5px 0 #0a3d50; transform: translateY(-1px); }
+.account-shell .btn-primary:active:not(:disabled) { color: var(--jz-milk); background: var(--jz-lapis); transform: translateY(2px); box-shadow: 0 2px 0 #0a3d50; }
+.account-shell .auth-form .btn-block { min-height: 48px; margin-top: .3rem; }
+.account-shell .btn-ghost { color: var(--jz-lapis); background: transparent; border: 1.5px solid #7fa9b1; }
+.account-shell .btn-ghost:hover:not(:disabled) { color: var(--jz-lapis-deep); background: #e3f0ed; border-color: var(--jz-lapis); }
+.account-shell .btn-quiet { min-height: 36px; padding: .35rem .8rem; color: #32585c; background: transparent; border: 1.5px solid rgba(22, 48, 56, .28); border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.account-shell .btn-quiet:hover:not(:disabled) { color: var(--jz-carbon); background: rgba(22, 48, 56, .06); border-color: rgba(22, 48, 56, .5); }
+.account-shell .btn-danger { color: #fffaf0; background: #a94332; border: 1.5px solid #8e3324; box-shadow: 0 4px 0 #75291f; }
+.account-shell .btn-danger:hover:not(:disabled) { color: #fff; background: #923627; transform: translateY(-1px); }
+.account-shell .btn-outline-danger { color: #963628; background: transparent; border-color: rgba(150, 54, 40, .55); }
+.account-shell .btn-outline-danger:hover:not(:disabled) { color: #702519; background: #f9e9de; border-color: #963628; }
+.account-shell .link-btn, .account-shell .link-arrow, .account-shell .inline-link { color: var(--jz-lapis); text-underline-offset: 3px; }
+.account-shell .link-btn:hover, .account-shell .link-arrow:hover, .account-shell .inline-link:hover { color: var(--jz-green); }
+.account-shell .link-btn { font-weight: 800; text-decoration: underline; }
+.account-shell .link-arrow { text-decoration: none; border-bottom: 1px solid rgba(15, 91, 116, .32); padding-bottom: 1px; font-size: .82rem; font-weight: 700; }
+.account-shell .form-foot { margin-top: .15rem; color: #5c7878; font-size: .79rem; line-height: 1.85; text-align: left; }
+.account-shell .auth-privacy-link { text-align: left; }
+.account-shell .auth-alert, .account-shell .inline-alert { margin: 0 0 .86rem; padding: .68rem .86rem; color: #742c20; background: #fae7dc; border: 1px solid rgba(163, 59, 45, .34); border-left: 4px solid #a33b2d; border-radius: 13px; font-size: .84rem; line-height: 1.8; }
+.account-shell .auth-notice, .account-shell .inline-notice { margin: 0 0 .86rem; padding: .68rem .86rem; color: #224c4a; background: #e4f0e8; border: 1px solid rgba(26, 126, 114, .24); border-left: 4px solid var(--jz-green); border-radius: 13px; font-size: .84rem; line-height: 1.8; }
+.account-shell .auth-form .inline-alert, .account-shell .auth-form .inline-notice { margin-bottom: 0; }
+.account-shell .callout { border-radius: 13px; font-size: .84rem; line-height: 1.8; }
+.account-shell .callout--warn { color: #6c5321; background: #fbf0d2; border: 1px solid rgba(173, 126, 34, .26); }
+.account-shell .fine-note { color: #607c7c; font-size: .78rem; line-height: 1.8; }
+.account-shell .spinner { border-color: rgba(22, 48, 56, .14); border-top-color: var(--jz-lapis); }
+.account-shell .restoring-row { color: #4e6c6f; font-size: .87rem; }
+.account-shell .restoring-card { padding-block: 2.5rem; }
+
+/* 登录后的仪表盘：延续浅底、圆角与三原色标记 */
+.account-shell .dash { gap: 1.16rem; }
+.account-shell .dash-identity .eyebrow { margin-bottom: .4rem; }
+.account-shell .dash-hello { color: var(--jz-carbon); font-family: var(--jz-display); font-size: clamp(1.55rem, 2.15vw, 1.98rem); font-weight: 900; line-height: 1.4; letter-spacing: -.045em; }
+.account-shell .dash-hello .js-username { color: var(--jz-lapis); }
+.account-shell .dash-sub { color: #557376; font-size: .82rem; font-weight: 500; line-height: 1.8; }
+.account-shell .dash-tools { gap: .48rem; }
+.account-shell .dash-grid { grid-template-columns: minmax(0, 1.56fr) minmax(0, .84fr); gap: .95rem; align-items: start; }
+.account-shell .status-card { padding: clamp(.97rem, 1.85vw, 1.3rem); color: var(--jz-carbon); border: 2px solid var(--jz-carbon); border-radius: 23px; background: var(--jz-paper); box-shadow: 4px 4px 0 rgba(239, 191, 82, .78); }
+.account-shell .status-card[data-tone] { border-color: var(--jz-carbon); }
+.account-shell .status-head { gap: .75rem; margin-bottom: .92rem; }
+.account-shell .status-orb { width: 35px; height: 35px; border-radius: 50%; border: 1.5px solid rgba(22, 48, 56, .26); background: #fff9e8; }
+.account-shell .orb-core { width: 7px; height: 7px; box-shadow: none; }
+.account-shell .status-card[data-tone] .status-orb { color: var(--jz-lapis); background: rgba(15, 91, 116, .07); border-color: rgba(15, 91, 116, .27); }
+.account-shell .status-card[data-tone="connected"] .status-orb { color: #1a7e72; background: rgba(26, 126, 114, .09); border-color: rgba(26, 126, 114, .31); }
+.account-shell .status-card[data-tone="error"] .status-orb { color: #a33b2d; background: rgba(163, 59, 45, .08); border-color: rgba(163, 59, 45, .31); }
+.account-shell .status-kicker { margin-bottom: .12rem; color: #557275; font-size: .68rem; font-weight: 800; letter-spacing: .15em; }
+.account-shell .status-card .status-title { color: var(--jz-carbon); font-family: var(--jz-display); font-size: clamp(1.14rem, 1.72vw, 1.44rem); font-weight: 900; line-height: 1.42; letter-spacing: -.035em; }
+.account-shell .status-lead { margin-bottom: .88rem; color: #2d4b50; font-size: .89rem; line-height: 1.9; }
+.account-shell .status-loading { color: #466367; font-size: .86rem; }
+.account-shell .meta-list { gap: .4rem; margin-bottom: .88rem; }
+.account-shell .meta-list > div { padding: .55rem .7rem; border: 1px solid rgba(22, 48, 56, .13); border-radius: 13px; background: #eef4e9; }
+.account-shell .meta-list dt { color: #526c6e; font-size: .78rem; }
+.account-shell .meta-list dd { color: var(--jz-carbon); font-size: .85rem; }
+.account-shell .pill { border-radius: 999px; letter-spacing: .03em; }
+.account-shell .pill-ok { color: #145c53; background: #dbf0e4; border: 1px solid rgba(26, 126, 114, .26); }
+.account-shell .btn-block { width: 100%; }
+.account-shell .btn-wide { min-width: min(100%, 192px); }
+.account-shell .status-actions { gap: .53rem; margin-top: .88rem; }
+.account-shell .status-card .inline-alert, .account-shell .status-card .inline-notice { margin-top: .85rem; margin-bottom: 0; }
+.account-shell .status-content { min-width: 0; }
+.account-shell .qr-layout { grid-template-columns: minmax(0, 188px) minmax(0, 1fr); gap: 1rem; padding-top: .9rem; border-top: 1px solid rgba(22, 48, 56, .13); color: #557275; font-size: .78rem; line-height: 1.8; }
+.account-shell .qr-frame { width: min(100%, 188px); border: 1.5px dashed rgba(22, 48, 56, .37); border-radius: 18px; background: #f4f5e7; }
+.account-shell .qr-frame[data-state="ready"] { background: #fff; border: 1px solid rgba(22, 48, 56, .23); box-shadow: none; }
+.account-shell .qr-frame[data-state="expired"], .account-shell .qr-frame[data-state="error"] { border-style: solid; border-color: rgba(163, 59, 45, .42); background: #fae9de; }
+.account-shell .qr-image { border-radius: 10px; filter: none; }
+.account-shell .qr-placeholder { gap: .42rem; }
+.account-shell .qr-placeholder-icon { width: 42px; height: 42px; color: var(--jz-lapis); background: #e3eff0; border: 1px solid rgba(15, 91, 116, .24); border-radius: 50%; font-size: 1.15rem; }
+.account-shell .qr-placeholder-title { color: var(--jz-carbon); font-size: .88rem; font-weight: 800; line-height: 1.55; }
+.account-shell .qr-placeholder-text { color: #587477; font-size: .76rem; line-height: 1.7; }
+.account-shell .qr-timer { margin-bottom: .7rem; padding: .7rem .74rem; border: 1.5px solid rgba(15, 91, 116, .24); border-radius: 14px; background: #eaf2e7; }
+.account-shell .qr-timer-label { color: #4d6b6d; font-size: .76rem; }
+.account-shell .qr-countdown { color: var(--jz-lapis); font-family: "Consolas", "Courier New", monospace; font-size: 1.36rem; font-weight: 800; }
+.account-shell .qr-meter { height: 4px; border-radius: 999px; background: rgba(15, 91, 116, .13); }
+.account-shell .qr-meter-fill { border-radius: inherit; background: var(--jz-green-bright); }
+.account-shell .qr-expired-banner { margin-bottom: .7rem; padding: .7rem .78rem; color: #752d21; border: 1px solid rgba(163, 59, 45, .3); border-radius: 13px; background: #fae7dc; font-size: .82rem; line-height: 1.8; }
+.account-shell .qr-side .btn-wide { margin-top: .72rem; }
+.account-shell .dash-aside { gap: .74rem; }
+.account-shell .aside-card { padding: .98rem 1rem 1.02rem; border: 1.5px solid rgba(22, 48, 56, .22); border-radius: 21px; background: #faf7e8; }
+.account-shell .aside-card h3 { margin-bottom: .56rem; color: var(--jz-carbon); font-family: var(--jz-display); font-size: .98rem; font-weight: 900; line-height: 1.55; letter-spacing: -.01em; }
+.account-shell .aside-card ol { gap: .4rem; padding-left: 1.1rem; color: #3e5c5f; font-size: .81rem; line-height: 1.8; }
+.account-shell .aside-card ol li::marker { color: var(--jz-green); font-weight: 900; }
+.account-shell .aside-card p { margin-bottom: .55rem; color: #456263; font-size: .8rem; line-height: 1.86; }
+.account-shell .aside-card--soft { border-color: #d9aa47; background: #fbf0d3; }
+.account-shell .aside-card--soft .link-arrow { margin-top: .15rem; display: inline-block; font-size: .79rem; }
+.account-shell .confirm-box { padding: .95rem .98rem; color: var(--jz-carbon); border: 1.5px solid #d5aa51; border-radius: 17px; background: #fcf1d8; box-shadow: none; }
+.account-shell .confirm-box h4 { margin-bottom: .36rem; color: #3e3522; font-size: .97rem; font-weight: 800; line-height: 1.55; }
+.account-shell .confirm-box p { margin-bottom: .8rem; color: #5c513b; font-size: .84rem; line-height: 1.85; }
+.account-shell .confirm-actions { gap: .53rem; }
+.account-shell .logoutall-confirm { margin-top: 0; }
+.account-shell .notice-card h3 { margin-bottom: .64rem; color: var(--jz-carbon); font-family: var(--jz-display); font-size: clamp(1.32rem, 2.05vw, 1.68rem); font-weight: 900; line-height: 1.4; letter-spacing: -.035em; }
+.account-shell .notice-card > p { max-width: 35rem; color: #3f5d60; font-size: .89rem; line-height: 1.9; }
+.account-shell .notice-icon { width: 54px; height: 54px; margin-bottom: .92rem; color: var(--jz-lapis); background: #e3eff0; border: 1.5px solid rgba(15, 91, 116, .26); border-radius: 50%; }
+.account-shell .notice-card .notice-extra { max-width: 35rem; margin-top: .88rem; padding: .72rem .84rem; color: #526f71; background: #edf3e8; border: 1.5px dashed rgba(22, 48, 56, .26); border-radius: 14px; font-size: .79rem; line-height: 1.85; }
+.account-shell .notice-actions { gap: .62rem; margin-top: 1.08rem; }
+
+/* ── 版式收口：页面级 padding/裁切需压过通用 .slide 规则 ── */
+.jade-deck .slide.jade-cover { overflow: hidden; padding-top: 118px; padding-bottom: 106px; }
+.jade-deck .slide.jade-meet { overflow: hidden; }
+.jade-deck .slide.jade-talk { overflow: hidden; padding-top: 148px; }
+.jade-deck .slide.jade-listen { overflow: hidden; padding-top: 148px; }
+.jade-deck .slide.jade-start { padding-top: 140px; }
+.jade-deck .slide.jade-privacy { overflow-x: hidden; overflow-y: auto; padding-top: 174px; }
+.jade-deck .slide.jade-account { padding-top: 128px; padding-bottom: 130px; }
+.jade-talk-head .jade-kicker { margin-top: 20px; }
+.jade-start-head .jade-kicker { margin-top: 20px; }
+
+@media (max-width: 1120px) {
+  .jade-proposal { display: none; }
+  .jade-meet-copy { width: min(67%, 760px); }
+  .account-shell .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .account-shell .dash-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-shell .dash-aside .aside-card--soft { grid-column: 1 / -1; }
+}
+
+/* ── 手机：色块成为整页，字与按钮都够大 ─────────── */
+@media (max-width: 900px) {
+  .jade-top { top: 12px; width: calc(100% - 28px); height: 54px; padding: 0 7px 0 13px; gap: 8px; box-shadow: 0 2px 0 rgba(11, 64, 84, .22); }
+  .jade-emblem { margin-right: 7px; }
+  .jade-emblem i { width: 9px; height: 9px; }
+  .jade-brand-en { font-size: 19px; }
+  .jade-brand-slash { margin: 0 5px; font-size: 14px; }
+  .jade-brand-cn { font-size: 13px; letter-spacing: .08em; }
+  .jade-nav { gap: 1px; }
+  .jade-nav a { min-height: 32px; padding: 0 8px; font-size: 11px; letter-spacing: .015em; }
+  .jade-nav .jade-nav-cta { gap: 5px; padding: 0 10px; font-size: 11.5px; }
+  .jade-nav-cta span { font-size: 11px; }
+  .jade-footer { bottom: 12px; width: calc(100% - 28px); height: 52px; padding: 0 8px 0 16px; gap: 4px; box-shadow: 0 3px 0 rgba(11, 64, 84, .2); }
+  .jade-counter { font-size: 11px; gap: 5px; }
+  .jade-dots .deck-dot { width: 17px; height: 32px; }
+  .jade-dots .deck-dot > span { left: 2px; right: 2px; height: 3px; }
+  .jade-turn { gap: 5px; }
+  .jade-turn-hint { display: none; }
+  .j-turn-btn { width: 32px; height: 32px; }
+  .j-turn-btn svg { width: 15px; height: 15px; }
+  .jade-progress { height: 3px; }
+  .jade-deck .slide { padding: 111px var(--jz-gutter) 113px; }
+  .jade-display { font-size: clamp(3.15rem, 14.2vw, 5.5rem); line-height: 1.05; }
+  .jade-index { font-size: 9px; }
+  .jade-index small { font-size: 10px; }
+  .jade-tiny { font-size: 10.5px; }
+
+  .jade-deck .slide.jade-cover { align-items: center; padding-top: 107px; padding-bottom: 103px; }
+  .jade-deck .slide.jade-talk { overflow-y: auto; }
+  .jade-deck .slide.jade-start { padding-top: 111px; }
+  .jade-cover-copy { width: 100%; padding-bottom: 0; }
+  .jade-eyebrow span { padding: 5px 13px 4px; font-size: 11px; }
+  .jade-cover-title { margin-top: 23px; font-size: clamp(3.55rem, 16.9vw, 6.1rem); line-height: 1.05; }
+  .jade-signature { margin-top: 28px; gap: 12px; }
+  .jade-sig-rule { width: 33px; margin-top: 8px; }
+  .jade-signature strong { font-size: 15px; }
+  .jade-signature small { margin-top: 2px; font-size: 11px; }
+  .jade-cover-art { right: -127px; bottom: 62px; width: 413px; opacity: .8 !important; animation: none !important; }
+  .jade-cover-side { display: none; }
+  .j-sun { opacity: 1 !important; transform: none !important; }
+
+  .jade-meet { overflow-y: auto; }
+  .jade-meet-copy { width: 100%; margin-top: 21px; }
+  .jade-meet-copy .jade-kicker { margin-top: 17px; }
+  .jade-meet-copy .jade-display { margin-top: 13px; }
+  .jade-meet-not { margin-top: 23px; font-size: .93rem; line-height: 1.9; }
+  .jade-meet-is { margin-top: 20px; padding-left: 15px; border-left: 4px solid var(--jz-green-bright); font-size: clamp(1.08rem, 4.85vw, 1.4rem); line-height: 1.68; }
+  .jade-meet-is > span { width: 25px; height: 25px; vertical-align: 2px; font-size: 9px; margin-right: 7px; }
+  .jade-tiny { margin-top: 18px; }
+  .jade-meet-art { position: relative; right: auto; top: auto; width: 236px; max-width: 74vw; margin: 4px -8px -36px auto; }
+  .jade-art-label { display: none; }
+  .jade-meet-tag { display: none; }
+
+  .jade-talk { min-height: 100%; }
+  .jade-talk-head { width: 100%; }
+  .jade-talk-head .jade-display { margin-top: 13px; font-size: clamp(3.25rem, 15.1vw, 5.8rem); line-height: 1.05; }
+  .jade-talk-lead { margin-top: 19px; font-size: .86rem; line-height: 1.9; }
+  .jade-notes { position: static; display: flex; flex-direction: column; gap: 12px; margin-top: 23px; }
+  .jade-note { position: relative; top: auto; right: auto; width: auto; }
+  .jn-a { align-self: flex-start; width: 135px; height: 88px; border-radius: 22px 22px 22px 6px; }
+  .jn-a p { font-size: 26px; }
+  .jn-mark { left: 10px; top: -1px; font-size: 44px; }
+  .jn-b { align-self: flex-end; width: min(100%, 324px); margin-top: 0; padding: 16px 20px 17px; border-radius: 6px 23px 23px 23px; }
+  .jn-b p { font-size: 1.13rem; line-height: 1.7; }
+  .jn-c { align-self: flex-start; width: min(100%, 284px); margin: 1px 0 0 15px; padding: 16px 22px 17px; border-radius: 23px 23px 7px 23px; }
+  .jn-c p { font-size: 1.1rem; line-height: 1.72; }
+  .jade-orbit--one { right: -230px; top: 180px; width: 490px; height: 490px; }
+  .jade-orbit--two { right: -145px; bottom: 24px; width: 254px; height: 254px; }
+
+  .jade-listen-copy .jade-display { margin-top: 17px; font-size: clamp(4.35rem, 19.2vw, 7.5rem); line-height: 1; }
+  .jade-listen-signal { display: none; }
+  .jade-listen-list { grid-template-columns: 1fr; gap: 0; max-width: none; margin-top: 32px; }
+  .jade-listen-list li { align-items: baseline; gap: 10px; padding: 12px 0 13px; }
+  .jade-listen-list p { font-size: clamp(1.08rem, 4.75vw, 1.38rem); line-height: 1.65; }
+  .jade-listen-list li > span { font-size: 10px; }
+
+  .jade-start { padding-top: 111px; }
+  .jade-start-head .jade-display { margin-top: 12px; font-size: clamp(2.35rem, 10.75vw, 4.2rem); line-height: 1.08; }
+  .jade-start-status { display: flex; align-items: flex-start; margin-top: 13px; padding: 8px 12px; border-radius: 15px; font-size: 10.5px; line-height: 1.8; }
+  .jade-start-status > span { width: 6px; height: 6px; margin-top: .68em; }
+  .jade-steps { grid-template-columns: 1fr; gap: 13px; margin-top: 22px; }
+  .jade-step { min-height: 0; padding: 17px 19px 18px; border-radius: 24px; display: grid; grid-template-columns: 51px minmax(0, 1fr); column-gap: 14px; }
+  .js-top { grid-row: 1 / span 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 9px; }
+  .js-no { order: 3; margin-top: 3px; font-size: 10px; }
+  .js-glyph { width: 47px; height: 47px; border-width: 1.5px; font-size: 27px; }
+  .jade-step h3 { grid-column: 2; margin-top: 0; padding-top: 1px; font-size: clamp(1.25rem, 5.4vw, 1.65rem); line-height: 1.4; }
+  .jade-step p { grid-column: 2; margin-top: 6px; max-width: none; font-size: .855rem; line-height: 1.85; }
+  .js-arrow { position: absolute; right: 17px; bottom: 14px; margin-top: 0; font-size: 24px; opacity: .7; }
+  .jade-start-foot { align-items: center; flex-direction: row; justify-content: space-between; flex-wrap: nowrap; gap: 8px; margin-top: 20px; }
+  .jade-start-foot p { font-size: .9rem; letter-spacing: .01em; }
+  .jade-pill-cta { flex: none; gap: 7px; padding: 8px 14px 7px; font-size: 12.5px; white-space: nowrap; }
+
+  .jade-deck .slide.jade-privacy { display: block; padding-top: 111px; }
+  .jade-privacy > .jade-index { position: static; margin-bottom: 20px; }
+  .jade-privacy::before { width: 300px; height: 300px; right: -150px; top: -125px; }
+  .jade-privacy-copy .jade-display { margin-top: 12px; font-size: clamp(2.8rem, 12.3vw, 4.8rem); line-height: 1.08; }
+  .jade-privacy-lead { margin-top: 17px; font-size: .87rem; line-height: 1.92; }
+  .jade-privacy-cta { margin-top: 20px; padding: 9px 17px 8px; font-size: 12px; }
+  .jade-facts { margin-top: 27px; }
+  .jade-fact { grid-template-columns: 38px minmax(0, 1fr); gap: 11px; padding: 16px 0 17px; }
+  .jade-fact:first-child { padding-top: 16px; border-top-color: rgba(245, 240, 220, .26); }
+  .jf-no { width: 32px; height: 32px; font-size: 10px; }
+  .jade-fact h3 { margin-bottom: 5px; font-size: 1.18rem; }
+  .jade-fact p { font-size: .86rem; line-height: 1.9; }
+  .jade-privacy-note { margin-top: 4px; padding-left: 12px; font-size: 10px; line-height: 1.9; }
+
+  .jade-deck .slide.jade-account { padding-top: 111px; padding-bottom: 122px; }
+  .jade-account::before { width: 280px; height: 280px; right: -150px; top: -110px; }
+  .jade-account-layout { grid-template-columns: 1fr; gap: 28px; }
+  .jade-account-editorial { position: static; padding-top: 0; }
+  .jade-account-editorial .jade-kicker { margin-top: 19px; }
+  .jade-account-editorial .jade-display { margin-top: 11px; font-size: clamp(2.78rem, 12vw, 4.6rem); line-height: 1.09; }
+  .jade-account-lead { margin-top: 16px; font-size: 13px; line-height: 1.9; max-width: none; }
+  .jade-account-quote { display: none; }
+  .jade-account-link { margin-top: 15px; font-size: 12px; }
+  .jade-account-stage { margin-top: 0; }
+  .jade-stage-label { margin-bottom: 12px; padding-bottom: 8px; }
+  .jade-account .account-shell .paper-card,
+  .jade-world .account-shell .paper-card { padding: 1.24rem 1.08rem 1.3rem; border-width: 1.75px; border-radius: 23px; box-shadow: 4px 4px 0 var(--jz-gold); }
+  .jade-world .account-shell .auth-intro h3 { font-size: 1.56rem; }
+  .jade-world .account-shell .auth-intro p { font-size: .81rem; line-height: 1.82; }
+  .jade-world .account-shell .auth-tabs { margin-bottom: 1.12rem; padding: 4px; }
+  .jade-world .account-shell .auth-tab { min-height: 37px; padding: .36rem 1.04rem .3rem; font-size: .88rem; }
+  .jade-world .account-shell .auth-form { gap: .84rem; }
+  .jade-world .account-shell .field label { font-size: .8rem; }
+  .jade-world .account-shell .field input[type="text"], .jade-world .account-shell .field input[type="password"] { min-height: 47px; font-size: .95rem; }
+  .jade-world .account-shell .field-hint { font-size: .755rem; }
+  .jade-world .account-shell .form-foot { font-size: .78rem; }
+  .jade-world .account-shell .dash-tools { width: 100%; }
+  .jade-world .account-shell .dash-aside { display: flex; }
+  .jade-world .account-shell .status-card { padding: 1rem .9rem; border-radius: 20px; }
+  .jade-world .account-shell .status-card .status-title { font-size: 1.1rem; line-height: 1.5; letter-spacing: -.02em; text-wrap: balance; }
+  .jade-world .account-shell .qr-layout { grid-template-columns: 1fr; }
+  .jade-world .account-shell .qr-panel { justify-content: flex-start; }
+  .jade-world .account-shell .notice-card .notice-extra { text-align: left; }
+}
+@media (max-width: 370px) {
+  .jade-world { --jz-gutter: 20px; }
+  .jade-brand-cn { display: none; }
+  .jade-brand-slash { display: none; }
+  .jade-nav a { padding: 0 7px; }
+  .jade-dots .deck-dot { width: 16px; }
+  .jade-cover-title { font-size: 3.2rem; }
+  .jade-listen-copy .jade-display { font-size: 4.02rem; }
+  .jade-talk-head .jade-display { font-size: 2.97rem; }
+  .jade-start-head .jade-display { font-size: 2.3rem; }
+  .jade-start-foot p { font-size: .82rem; }
+  .jade-pill-cta { padding: 8px 11px 7px; font-size: 12px; }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .jade-deck .slide { padding-top: 120px; padding-bottom: 102px; }
+  .jade-deck .slide.jade-start { padding-top: 113px; }
+  .jade-deck .slide.jade-cover { padding-top: 102px; padding-bottom: 96px; }
+  .jade-deck .slide.jade-privacy { padding-top: 146px; }
+  .jade-deck .slide.jade-account { padding-top: 106px; padding-bottom: 112px; }
+  .jade-start-head .jade-display { font-size: clamp(2.8rem, 5vw, 5rem); }
+  .jade-steps { margin-top: 19px; }
+  .jade-step { min-height: 245px; padding-top: 18px; }
+  .jade-start-foot { margin-top: 17px; }
+  .jade-meet-art { top: 155px; width: min(36vw, 470px); }
+  .jade-cover-title { font-size: clamp(3.8rem, 8.3vw, 8rem); }
+  .jade-cover-art { width: min(53vw, 720px); }
+  .jade-privacy { padding-top: 146px; }
+  .jade-privacy > .jade-index { top: 110px; }
+  .jade-talk-head .jade-display { font-size: clamp(3.7rem, 7.25vw, 7rem); }
+  .jade-notes { transform: scale(.92); transform-origin: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jade-world *, .jade-world *::before, .jade-world *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .jade-world .reveal, .jade-eyebrow, .jade-cover-title span, .jade-signature, .jade-cover-art, .jade-cover-side, .j-sun, .jade-note { opacity: 1 !important; }
+  .jade-cover-art, .jade-signature, .jade-eyebrow, .j-sun { transform: none !important; }
+  .jade-note.reveal { transform: none !important; }
+  .jn-a.reveal { transform: rotate(5deg) !important; } .jn-b.reveal { transform: rotate(-2.6deg) !important; } .jn-c.reveal { transform: rotate(2.5deg) !important; }
+  .jl-orb { transform: none !important; }
+  .jl-wave { transform: translate(-50%, -50%) !important; }
+}

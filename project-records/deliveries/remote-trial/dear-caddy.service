@@ -1,0 +1,21 @@
+[Unit]
+Description=Dear local HTTPS gateway (Caddy, user service)
+Wants=dear.service
+After=network.target dear.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/tong/dear
+Environment=HOME=/home/tong
+Environment=XDG_DATA_HOME=/home/tong/.local/share
+Environment=XDG_CONFIG_HOME=/home/tong/.config
+ExecStart=/home/tong/dear/bin/caddy run --config /home/tong/dear/config/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

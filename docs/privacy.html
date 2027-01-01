@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#13101c">
+  <meta name="description" content="Dear 小墨的隐私与数据说明：区分 Dear 官网账号、后端对话记忆与 OpenClaw 独立微信通道，如实说明本机尚未接入真实微信。">
+  <title>隐私与数据说明 · Dear 小墨</title>
+  <link rel="stylesheet" href="./assets/privacy.css">
+</head>
+<body class="pn-world">
+  <a class="pn-skip" href="#privacy-main">跳到正文</a>
+
+  <header class="pn-header">
+    <div class="pn-header-inner">
+      <a class="pn-brand" href="./" aria-label="Dear 小墨首页">
+        <span class="pn-brand-en">Dear</span><span class="pn-brand-slash">/</span><span class="pn-brand-cn">隐私与数据说明</span>
+      </a>
+      <span class="pn-header-vol">夜航手记 · NOCTURNE / PRIVACY 01</span>
+      <a class="pn-back" href="./">返回首页 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="privacy-main">
+    <section class="pn-hero" aria-labelledby="pn-title">
+      <div class="pn-hero-main">
+        <p class="pn-overline"><i aria-hidden="true">✦</i> 写给愿意认真了解的你</p>
+        <h1 id="pn-title">先交代，<br><span>再交心。</span></h1>
+        <p class="pn-hero-lead">夜里的界面很安静，不等于「云端看不见」。<br>你的话会经过哪里，我们尽量说明白；还没接通的地方，也如实写出来。</p>
+      </div>
+      <div class="pn-hero-orbit" aria-hidden="true">
+        <span class="pn-orbit pn-orbit-a"></span><span class="pn-orbit pn-orbit-b"></span>
+        <span class="pn-orbit-dot"></span><span class="pn-orbit-signal"></span>
+        <span class="pn-hero-stamp">诚实<br>优先</span>
+        <span class="pn-orbit-note">NO SILENT CLOUD</span>
+      </div>
+      <div class="pn-meta">
+        <span><b>版本</b> 1.0</span>
+        <span><b>更新</b> 2026-12-31</span>
+        <span><b>适用</b> Dear 局域网试用部署</span>
+        <span class="pn-meta-live"><i aria-hidden="true"></i> 本说明不含追踪脚本</span>
+      </div>
+    </section>
+
+    <section class="pn-tldr" aria-labelledby="pn-tldr-title">
+      <div class="pn-tldr-head">
+        <p class="pn-micro pn-micro-rust">READ THIS FIRST / 先看三句</p>
+        <h2 id="pn-tldr-title">一分钟版。</h2>
+      </div>
+      <div class="pn-tldr-grid">
+        <article>
+          <span class="pn-tldr-num">01</span>
+          <h3>Dear 官网账号</h3>
+          <p>由 Dear 后端管理。注册只要求用户名和密码，不问手机号，不要求真名。登录凭证只放在当前标签页的 <code>sessionStorage</code>。</p>
+        </article>
+        <article>
+          <span class="pn-tldr-num">02</span>
+          <h3>微信这一侧是独立的</h3>
+          <p>OpenClaw 通过腾讯维护的微信插件连接私聊，官方扫码发生在 Gateway 所在机器。Dear 网站不是微信登录页，不做公众号自动回复，也不给每个注册用户发专属二维码。</p>
+        </article>
+        <article class="pn-tldr-now">
+          <span class="pn-tldr-num">03</span>
+          <h3>这台机器的此刻</h3>
+          <p>尚未部署 OpenClaw，也没有接入真实微信。当前不会生成二维码、不接收微信消息、不保存你的微信凭据；微信消息也不会进入 Dear 的 SQLite。</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="pn-body">
+      <aside class="pn-index" aria-label="本说明目录">
+        <p class="pn-index-title">CONTENTS / 目录</p>
+        <nav>
+          <a href="#scope"><i>01</i> 这份说明管什么</a>
+          <a href="#account"><i>02</i> Dear 账号与登录</a>
+          <a href="#memory"><i>03</i> 对话、记忆与风险</a>
+          <a href="#openclaw"><i>04</i> OpenClaw 微信通道</a>
+          <a href="#third-parties"><i>05</i> 谁会接触数据</a>
+          <a href="#retention"><i>06</i> 保存与删除</a>
+          <a href="#choices"><i>07</i> 你的选择与边界</a>
+          <a href="#change"><i>08</i> 变更与联系</a>
+        </nav>
+        <div class="pn-index-foot">
+          <span class="pn-index-ring" aria-hidden="true"></span>
+          <p>先交代去处，<br>再听你说。</p>
+          <a href="./">← 回到小墨的夜航首页</a>
+        </div>
+      </aside>
+
+      <div class="pn-articles">
+        <article class="pn-chapter" id="scope">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">01</span><div><p class="pn-micro">SCOPE / 适用范围</p><h2>这份说明管什么</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">这份说明适用于 Dear 小墨的本部署：公开官网、Dear 后端保存的官网账号与会话、可能启用的 Dear 后端对话，以及官网对 OpenClaw 微信通道的只读状态展示。</p>
+            <p>它<strong>不</strong>等于腾讯、微信、OpenClaw 或任何模型、工具供应商的隐私政策。当消息进入 OpenClaw 或远程模型后，处理它的是部署者选择的那些服务，适用其各自的条款与配置；Dear 无法替它们承诺删除期限，也无法看到它们到底保留了什么。</p>
+            <div class="pn-status-note" role="note">
+              <span class="pn-status-mark" aria-hidden="true">!</span>
+              <div><b>现状先行：</b>本机是 Dear 的局域网试用部署，模型也是运行在这台主机上的小模型。OpenClaw 微信通道<strong>尚未部署、未连接</strong>；以下关于微信的内容说明的是当前软件边界，以及将来由部署者独立接入后会发生什么，不代表微信已经可用。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="account">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">02</span><div><p class="pn-micro">ACCOUNT / 官网账号</p><h2>Dear 账号与登录</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">Dear 账号只是官网通行证，不是微信授权，也不需要你的真实姓名。</p>
+            <ul class="pn-facts">
+              <li><b>你给我们的。</b>用户名（3–32 位英文字母、数字、下划线或短横线）与密码（8–128 位）。我们<strong>不要求</strong>手机号、邮箱、身份证或真名；请尽量使用只在这里用的名字和独立密码。</li>
+              <li><b>密码怎样保存。</b>后端以 PBKDF2-HMAC-SHA256、每个账号独立随机盐、200,000 次迭代生成不可逆摘要，不保存明文密码；登录令牌也只保存 SHA-256 摘要。散列保护不能消除所有风险，所以不要复用其他网站的密码。</li>
+              <li><b>登录状态放在哪里。</b>登录成功返回的原始令牌只由当前页面写入当前标签页的 <code>sessionStorage</code>，不写 <code>localStorage</code>、不写 Cookie、不进网址，也不写日志。关闭标签页或退出登录后浏览器端清除；服务器上的会话记录可能仍在，直到退出、过期清理或管理员处理。当前默认有效期 168 小时，以部署配置为准。</li>
+              <li><b>退出与设备。</b>「退出登录」撤销当前会话；「退出全部设备」撤销这个 Dear 账号在所有设备上的登录。若网络失败导致服务器未确认撤销，页面会明确提示，而不是假装成功。后台管理员使用单独的、带 HttpOnly 与 SameSite 限制的会话 Cookie，与普通账号隔离。</li>
+            </ul>
+            <p class="pn-small">目前没有邮箱或短信找回密码流程；遗失密码时需要部署者在服务器端人工处理。请勿在公用设备保留登录状态。</p>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="memory">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">03</span><div><p class="pn-micro">MEMORY / 对话与风险</p><h2>对话、记忆与风险巡检</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">当前正式官网只有会面、介绍与账号门户，不是聊天窗口；Dear 后端保留了小墨对话与风险巡检能力，供实际启用或调用 Dear 对话接口时使用。</p>
+            <h3>如果通过 Dear 后端与小墨对话</h3>
+            <ul class="pn-facts">
+              <li><b>发给模型的内容。</b>会发送系统提示、清理后的最近对话和你本次发的消息。试用部署把请求交给<strong>同一台主机</strong>上的 llama.cpp 小模型，不由此离开主机。若部署者以后改用远程模型 API，消息内容会交给相应供应商，应在启用前更新告知。</li>
+              <li><b>SQLite 里存什么。</b>用户/助手消息正文和会话标识会写入后端 SQLite。每次作为上下文带入最多最近 <strong>20 条</strong>，但写入数据库的历史正文目前<strong>没有自动过期</strong>；「20 条」不是存储上限。</li>
+              <li><b>发给模型的不只是最新一句。</b>为了连贯，最近上下文会一起发送；因此过去的话也可能在后续请求中再次被处理。请不要发送你不愿交给模型处理的信息。</li>
+            </ul>
+            <h3>高风险表达会留下什么</h3>
+            <p>Dear 后端会对发到它的文字做确定性关键词初筛，区分自伤风险与伤害他人风险。命中高风险时，会额外保存一条事件：用户与会话标识、类别、级别、最多 <strong>80 字</strong>的现场摘要、待跟进/已跟进状态、创建与跟进时间、跟进管理员名称；摘要会压缩空白并截断。管理员后台只展示摘要，不展示完整对话正文。</p>
+            <p>管理员可以把事件标记为「已跟进」，这只是一次人工查看/处理的记录，<strong>不会删除事件、不会删除原始消息，也不代表危险已解除</strong>。关键词规则会漏报，也会误报；它不是专业心理评估或医疗诊断。</p>
+            <div class="pn-emergency"><b>如果你正面临紧急危险：</b>请不要只等待网页或 AI 回复，立即联系身边可信任的人、当地紧急援助或拨打 110 / 120；也可尝试全国统一心理援助热线 12356、青少年服务台 12355。号码以当地当前公布为准。</div>
+          </div>
+        </article>
+
+        <article class="pn-chapter pn-chapter-open" id="openclaw">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">04</span><div><p class="pn-micro">WECHAT × OPENCLAW / 独立通道</p><h2>微信是另一条技术服务流</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">微信通道不是「关注公众号，小墨自动回复」，也不是每个 Dear 用户领一张专属二维码。它由独立运行的 <strong>OpenClaw Gateway</strong> 使用腾讯维护的外部微信插件接入。</p>
+            <ol class="pn-flow">
+              <li><span>1</span><div><b>部署者安装并启用插件。</b>在运行 OpenClaw Gateway 的机器安装 <code>@tencent-weixin/openclaw-weixin</code>，通道标识为 <code>openclaw-weixin</code>。这一步与 Dear 后端是两套运行环境。</div></li>
+              <li><span>2</span><div><b>官方扫码发生在 Gateway 侧。</b>部署者在该机器运行 OpenClaw 的 <code>openclaw channels login --channel openclaw-weixin</code>，由 OpenClaw／腾讯插件显示自己的登录二维码；不是 Dear 网页生成的二维码。</div></li>
+              <li><span>3</span><div><b>本人用手机微信确认。</b>登录凭据默认保存在 OpenClaw 自己的状态目录（通常 <code>~/.openclaw</code>，也受其 <code>OPENCLAW_STATE_DIR</code> 配置影响）。Dear 官网不接收、不读取、不回传这些凭据。</div></li>
+              <li><span>4</span><div><b>之后由 OpenClaw 处理私聊。</b>按官方文档，该插件连接微信私聊与媒体，不支持群聊；实际可用的媒体、模型、工具与会话留存完全取决于部署者的 OpenClaw 配置和插件版本。谁能通过该通道发消息由 OpenClaw 侧的访问控制决定，不是 Dear 按官网账号逐一授权。</div></li>
+            </ol>
+            <h3>Dear 在这条链路里做什么</h3>
+            <ul class="pn-facts">
+              <li><b>只报状态，不碰通道。</b>登录后网页请求 Dear 的只读接口；后端仅检查本机能否看到 <code>openclaw</code> 命令及状态目录是否存在，不读取其中内容、不调用插件、不生成二维码、不启动登录、不发送或接收微信消息。</li>
+              <li><b>看到命令不等于在线。</b>本机没有命令时显示「尚未接入」；即使有命令也只显示「待验证」。当前接口不会把网页状态报告为「微信在线」或「已连接」，真正是否可用需部署者在 Gateway 侧检查。</li>
+              <li><b>旧公众号已退场。</b>Dear 的公众号回调与网页二维码接口均已停用并返回 410；旧 <code>wechat_*</code> 表休眠保留、不用于这条新流程，也不会由新门户写入绑定。</li>
+              <li><b>不等于已经接上 Dear。</b>即使将来部署者装好 OpenClaw，微信另一端的 AI 由 OpenClaw 所配置的代理处理，并不会自动读写 Dear SQLite。若要把消息送到 Dear 后端，部署者需另行配置并更新本说明。</li>
+            </ul>
+            <p class="pn-small">OpenClaw 与插件在持续更新；具体命令、支持版本和访问控制以 <a href="https://docs.openclaw.ai/channels/wechat" target="_blank" rel="noopener noreferrer">OpenClaw 官方微信通道文档 ↗</a> 为准。本页只是对其边界的说明，不表示本机已经安装。</p>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="third-parties">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">05</span><div><p class="pn-micro">RECIPIENTS / 数据去向</p><h2>谁会接触你的数据</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">「本地项目处理」不等于「任何情况下都只在你的设备上」；「云端完全看不到」更不是事实。实际取决于消息走哪条链。</p>
+            <div class="pn-table-wrap">
+              <table class="pn-table">
+                <thead><tr><th>数据／场景</th><th>可能接触的一方</th><th>边界</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="数据／场景"><b>Dear 官网账号</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、本机运维者</td><td data-label="边界">后台可见用户名、ID、注册时间、活跃会话与到期时间；看不到明文密码或原始会话令牌。能登录主机的运维者仍可能接触 SQLite。</td></tr>
+                  <tr><td data-label="数据／场景"><b>Dear 对话与风险摘要</b></td><td data-label="可能接触的一方">Dear 部署者／管理员、本机模型（当前试用）</td><td data-label="边界">当前试用小模型在本机；如果改用远程模型，消息内容会交给该模型供应商。管理员页面只看风险摘要，不展示完整正文，数据库本身仍有正文。</td></tr>
+                  <tr><td data-label="数据／场景"><b>启用后的微信私聊</b></td><td data-label="可能接触的一方">腾讯／微信生态、OpenClaw 部署者、其配置的模型与工具</td><td data-label="边界">消息必经微信平台和 OpenClaw Gateway，可能离开本机；由这些服务按其条款与配置处理，Dear 不控制其留存。当前未部署，所以此路径尚未发生。</td></tr>
+                  <tr><td data-label="数据／场景"><b>网页访问</b></td><td data-label="可能接触的一方">本机 Caddy／主机日志；若部署到 GitHub Pages 则为 GitHub</td><td data-label="边界">访问静态资源会产生常规网络元数据（如 IP、时间、请求路径、User-Agent），由托管方按其规则记录。页面不加载远程字体、广告、分析或追踪脚本。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>本项目的自托管代码没有出售个人数据、广告画像或跨站追踪逻辑。但任何托管商、网络运营商或第三方模型仍可能依法或依其政策处理数据；我们无法用一句营销话把整条链路变成「绝对私密」。</p>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="retention">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">06</span><div><p class="pn-micro">RETENTION / 留存与删除</p><h2>保存多久，怎样删除</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">当前没有用户自助删除或导出功能。需要删除、更正或了解自己的记录，请联系本部署的管理员／主机所有者人工处理。</p>
+            <div class="pn-table-wrap">
+              <table class="pn-table pn-table-retention">
+                <thead><tr><th>数据</th><th>位置与当前期限</th><th>退出／删除</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="数据"><b>官网账号</b></td><td data-label="位置与当前期限">Dear SQLite：用户名、密码摘要、创建时间。无自动过期。</td><td data-label="退出／删除">退出不删账号；目前须管理员人工删除。</td></tr>
+                  <tr><td data-label="数据"><b>活跃会话</b></td><td data-label="位置与当前期限">Dear SQLite：令牌摘要、创建／到期时间；普通会话默认 168 小时，后续过期清理。</td><td data-label="退出／删除">「退出登录」撤销当前会话；「退出全部设备」可立即撤销全部；管理员也可代为全部下线。</td></tr>
+                  <tr><td data-label="数据"><b>Dear 消息正文</b></td><td data-label="位置与当前期限">Dear SQLite 的会话与消息表，仅后端对话接口使用时写入；没有自动过期。</td><td data-label="退出／删除">退出不删；管理员知道你需要删除后可按数据库记录人工清理，备份另计。</td></tr>
+                  <tr><td data-label="数据"><b>风险事件</b></td><td data-label="位置与当前期限">Dear SQLite：类别、最多 80 字摘要、状态、创建／跟进时间与跟进人；没有自动过期。</td><td data-label="退出／删除">「标记已跟进」不删除；删除亦须人工处理。近 7 天高风险统计会读取这些事件。</td></tr>
+                  <tr><td data-label="数据"><b>OpenClaw 凭据与会话</b></td><td data-label="位置与当前期限">在 OpenClaw 自己的状态目录、存储、模型／工具中；期限由部署者及其供应商配置决定。本机当前不存在。</td><td data-label="退出／删除">Dear 的退出按钮管不到它；须在 OpenClaw 环境停用／注销授权并按模型供应商规则处理。</td></tr>
+                  <tr><td data-label="数据"><b>本机备份与日志</b></td><td data-label="位置与当前期限">若启用备份，本机 SQLite 快照默认保留最近 14 份，文件未加密，受主机权限保护。访问／服务日志按主机轮转策略。</td><td data-label="退出／删除">备份可能晚于实时库删除而继续存在，须管理员轮换或人工清除；第三方日志联系对应托管方。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="pn-small">人工删除通常无法立即抹去仍在有效期内的备份；可以要求管理员一并处理。OpenClaw、腾讯或模型供应商处的副本，Dear 管理员也无权替你删除。</p>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="choices">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">07</span><div><p class="pn-micro">YOUR CHOICES / 选择与安全</p><h2>你的选择，与技术的边界</h2></div></header>
+          <div class="pn-prose">
+            <ul class="pn-facts">
+              <li><b>先确认再开口。</b>本部署只供试用与验证链路。请勿填写身份证号、银行信息、详细住址等敏感资料；不要用其他重要账号的相同密码。</li>
+              <li><b>你可以提出的请求。</b>联系本部署管理员，请求查询、更正或删除 Dear 官网账号相关记录，或撤回会话。管理员可能需要核对账号控制权后再处理；目前没有在线自助入口。</li>
+              <li><b>传输安全边界。</b>这台试用机使用局域网 HTTPS 与内部自签证书，只适合可信网络验证。正式公开服务应换成可信 CA 的 HTTPS，并配置访问日志、主机权限与备份保护。没有系统能承诺绝对安全。</li>
+              <li><b>未成年人。</b>若你是未成年人，请在理解本说明并使用服务前告知可信任的监护人；遇到紧急或重大安全事项，应优先寻求现实中的成年人、专业人员与紧急援助。</li>
+            </ul>
+            <div class="pn-emergency"><b>请记住：</b>「已标记跟进」只是后台状态，不是救援已完成；小墨是 AI，不是真人、不是心理医生。危险时刻请直接联系现实中的可信任之人或专业紧急服务。</div>
+          </div>
+        </article>
+
+        <article class="pn-chapter" id="change">
+          <header class="pn-chapter-head"><span class="pn-chapter-num">08</span><div><p class="pn-micro">CHANGES / 变更</p><h2>规则改变时，会告诉你</h2></div></header>
+          <div class="pn-prose">
+            <p class="pn-lead">当处理目的、模型配置、OpenClaw 接入状态或数据留存方式发生实质变化时，本页应随之更新；重要变化会在官网或账户页提示。实际生效以最新版本的页面为准。</p>
+            <p>在 OpenClaw 真正接入前，如果你看见任何页面显示「微信在线」、要求输入微信密码、展示所谓每个 Dear 用户的专属绑定码，请保持警惕并联系本机管理员。当前 Dear 不生成这些内容，也不会向你索要微信登录凭据。</p>
+            <div class="pn-contact">
+              <div><p class="pn-micro pn-micro-coral">CONTACT / 找谁</p><h3>本部署的管理员与主机所有者</h3><p>即把这台 Dear 试用服务配置给你的人。请通过你们已建立的现实或内部渠道联系；本页不公开管理员个人联系方式，也不收集你在表单里填写的联系资料。</p></div>
+              <a class="pn-cta" href="./">回到首页 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pn-footer">
+    <div><a class="pn-brand pn-brand-footer" href="./"><span class="pn-brand-en">Dear</span><span class="pn-brand-slash">/</span><span class="pn-brand-cn">小墨</span></a><p>把话放在夜里，把边界写在明处。</p></div>
+    <div class="pn-footer-right"><span>隐私与数据说明 · v1.0</span><a href="#privacy-main">回到顶部 ↑</a></div>
+  </footer>
+</body>
+</html>

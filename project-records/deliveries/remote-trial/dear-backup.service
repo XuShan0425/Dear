@@ -1,0 +1,14 @@
+[Unit]
+Description=Dear SQLite verified on-disk backup
+After=dear.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /home/tong/dear/app/deploy/database_backup.py backup --db /home/tong/dear/data/dear.db --out /home/tong/dear/backups --keep 14
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/tong/dear/backups

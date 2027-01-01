@@ -1,0 +1,11 @@
+PASS 重启前门户注册 | status=200
+PASS 重启前门户取得 Bearer | status=200
+PASS 重启前写作页登录 | status=200
+PASS 重启前模型回复并产生会话 | status=200 reply='《海边灯塔》听起来真是一本好书！图书馆是个好去处，期待你能找到更多好书。记得，回家路上注意安全哦。'
+PASS 仅重启 Dear 应用服务 | ssh_rc=0 services=['active', 'active', 'active']
+PASS 重启后重新健康 | wait_elapsed=6.32s
+PASS 门户 Bearer 会话跨重启保留 | status=200
+PASS 写作 Cookie 会话跨重启保留 | status=200
+PASS 重启后同会话继续对话 | status=200 same_conversation=True reply='哦，对不起，我似乎有点混淆了。你今天下午要去图书馆还的书叫《海边灯塔》，记住了吗？'
+RESTART_TRIAL_OK checks=9 elapsed=10.02s username=restart_6b34e303728a model_recalled_book_title=True
+NOTE 模型复述是观察值；会话表、消息表、门户/写作会话均在 SQLite 中，重启只影响本次 Dear 进程。

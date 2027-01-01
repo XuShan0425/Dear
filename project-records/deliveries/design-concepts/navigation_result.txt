@@ -1,0 +1,68 @@
+PASS paper opens on cover
+PASS paper renders seven chapter dots
+PASS paper has one visible slide
+PASS paper removes six hidden slides from focus/AT order
+PASS paper declares seven total pages
+PASS paper disables previous on first page
+PASS paper next button advances to meet
+PASS paper updates chapter counter
+PASS paper announces new chapter via live region
+PASS paper ArrowRight advances to talk
+PASS paper ArrowLeft returns to meet
+PASS paper fourth dot jumps to listen
+PASS paper End reaches account and disables next
+PASS paper navigation keys do not hijack focused account input
+PASS paper hashchange opens privacy
+PASS paper Home returns to cover
+PASS paper desktop wheel advances one non-overflowing chapter
+PASS paper desktop interactions raised no page exceptions
+PASS paper phone tap advances to meet
+PASS paper phone tap returns to cover
+PASS paper phone page has no document-level horizontal overflow
+PASS paper phone navigation raised no page exceptions
+PASS qinglv opens on cover
+PASS qinglv renders seven chapter dots
+PASS qinglv has one visible slide
+PASS qinglv removes six hidden slides from focus/AT order
+PASS qinglv declares seven total pages
+PASS qinglv disables previous on first page
+PASS qinglv next button advances to meet
+PASS qinglv updates chapter counter
+PASS qinglv announces new chapter via live region
+PASS qinglv ArrowRight advances to talk
+PASS qinglv ArrowLeft returns to meet
+PASS qinglv fourth dot jumps to listen
+PASS qinglv End reaches account and disables next
+PASS qinglv navigation keys do not hijack focused account input
+PASS qinglv hashchange opens privacy
+PASS qinglv Home returns to cover
+PASS qinglv desktop wheel advances one non-overflowing chapter
+PASS qinglv desktop interactions raised no page exceptions
+PASS qinglv phone tap advances to meet
+PASS qinglv phone tap returns to cover
+PASS qinglv phone page has no document-level horizontal overflow
+PASS qinglv phone navigation raised no page exceptions
+PASS nocturne opens on cover
+PASS nocturne renders seven chapter dots
+PASS nocturne has one visible slide
+PASS nocturne removes six hidden slides from focus/AT order
+PASS nocturne declares seven total pages
+PASS nocturne disables previous on first page
+PASS nocturne next button advances to meet
+PASS nocturne updates chapter counter
+PASS nocturne announces new chapter via live region
+PASS nocturne ArrowRight advances to talk
+PASS nocturne ArrowLeft returns to meet
+PASS nocturne fourth dot jumps to listen
+PASS nocturne End reaches account and disables next
+PASS nocturne navigation keys do not hijack focused account input
+PASS nocturne hashchange opens privacy
+PASS nocturne Home returns to cover
+PASS nocturne desktop wheel advances one non-overflowing chapter
+PASS nocturne desktop interactions raised no page exceptions
+PASS nocturne phone tap advances to meet
+PASS nocturne phone tap returns to cover
+PASS nocturne phone page has no document-level horizontal overflow
+PASS nocturne phone navigation raised no page exceptions
+PASS reduced-motion preference keeps navigation functional and content visible
+NAVIGATION_QA_OK 67 checks

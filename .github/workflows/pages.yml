@@ -1,0 +1,45 @@
+# 文件：.github/workflows/pages.yml
+# 功能：把仓库里的 docs/ 目录作为纯静态站点发布到 GitHub Pages（无需 Python、数据库或任何微信密钥）。
+# 负责：在 push main 或手动触发时，检出代码、配置 Pages、上传 docs 为制品并部署。
+# 不负责：不运行后端、不执行测试、不接触 WECHAT_* / 模型密钥。后端公网地址由 docs/config.js 的公开 apiBase 提供。
+# 发布：Pages 使用 GitHub Actions 构建类型；推送 main 或手动 workflow_dispatch 会发布 docs/。
+name: Deploy static portal to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload docs as Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

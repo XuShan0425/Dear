@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import secrets
+import sqlite3
 from datetime import timedelta
 from http.cookies import SimpleCookie
 
@@ -157,27 +158,53 @@ def register_user(username: str, password: str):
                 (normalized, password_hash, isoformat(now_utc())),
             )
             DB_CONN.commit()
-    except Exception:
+    except sqlite3.IntegrityError:
+        # 只把真正的唯一约束冲突报告为用户名已存在；其它数据库故障不能伪装成 409 让用户反复换名重试。
+        DB_CONN.rollback()
         return None, "用户名已存在", 409
+    except sqlite3.Error:
+        DB_CONN.rollback()
+        return None, "注册暂时不可用，请稍后再试", 503
+    except Exception:
+        DB_CONN.rollback()
+        raise
 
     return {"ok": True, "message": "注册成功，请登录"}, None, 200
 
 
 #下面代码实现的功能：用户登录
 
-def login_user(username: str, password: str):
+def _authenticate_and_issue_session(username: str, password: str):
     normalized = normalize_username(username)
     with DB_LOCK:
         row = DB_CONN.execute(
             "SELECT id, username, password_hash FROM users WHERE username = ?", (normalized,)
         ).fetchone()
-
     if not row or not verify_password(password, row["password_hash"]):
-        return None, "用户名或密码错误", 401, None
-
+        return None
     cleanup_expired_sessions()
     ttl_hours = int(os.getenv("SESSION_TTL_HOURS", str(SESSION_TTL_HOURS)))
     token = create_session(int(row["id"]), ttl_hours)
-    cookie = build_session_cookie(token, max_age=ttl_hours * 3600)
     payload = {"ok": True, "user": {"id": row["id"], "username": row["username"]}}
+    return payload, token, ttl_hours
+
+
+def login_user(username: str, password: str):
+    issued = _authenticate_and_issue_session(username, password)
+    if issued is None:
+        return None, "用户名或密码错误", 401, None
+    payload, token, ttl_hours = issued
+    cookie = build_session_cookie(token, max_age=ttl_hours * 3600)
     return payload, None, 200, cookie
+
+
+def login_portal_user(username: str, password: str):
+    """官网可由 GitHub Pages 跨站托管，浏览器不会给跨站 fetch 带 SameSite=Lax cookie；仅此入口向静态站返回 Bearer 会话令牌，调用方须用 HTTPS 且只存 sessionStorage。"""
+    issued = _authenticate_and_issue_session(username, password)
+    if issued is None:
+        return None, "用户名或密码错误", 401
+    payload, token, ttl_hours = issued
+    data = dict(payload)
+    data["token"] = token
+    data["expires_in"] = ttl_hours * 3600
+    return data, None, 200

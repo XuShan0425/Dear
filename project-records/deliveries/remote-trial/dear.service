@@ -1,0 +1,24 @@
+[Unit]
+Description=Dear production-mode backend (user service)
+Wants=dear-llm.service
+After=network.target dear-llm.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/tong/dear/app
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/home/tong/dear/config/dear.env
+ExecStart=/usr/bin/python3 /home/tong/dear/app/server.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/tong/dear/data
+
+[Install]
+WantedBy=default.target

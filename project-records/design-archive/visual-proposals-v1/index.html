@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Dear 官网首页的三个可交互视觉提案：素笺、青绿、夜航。">
+  <title>三种呼吸 · Dear 小墨视觉提案</title>
+  <!--
+    实现：Dear 官网视觉选稿入口，并列展示《素笺》《青绿》《夜航》的可交互预览。
+    负责：解释三种气质、配色含义、进入完整原型；不负责：替代正式官网、注册登录或伪装已定稿。
+    对外暴露：静态页面；仅链接 ./paper/、./qinglv/、./nocturne/ 与本地缩略图 ./assets/*.jpg。
+    依赖：gallery.css、同目录三份原型的真实截图；无脚本、无远程字体、无统计或追踪。
+  -->
+  <link rel="stylesheet" href="./gallery.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Dear 视觉提案目录"><span class="dear">Dear</span><span class="slash">/</span><span>视觉方向选稿</span></a>
+      <p class="edition">官网首页 · 三份提案 <span>VOL. 01—03</span></p>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="intro-title">
+        <div>
+          <p class="eyebrow"><i></i>给还愿意慢慢看的人</p>
+          <h1 id="intro-title">把官网，<br>做成三种<span>呼吸。</span></h1>
+        </div>
+        <div class="intro-side">
+          <p class="lede">同一份陪伴，不必只有一种长相。<br>先别读说明书——翻进去，<br>看哪一版更像你心里那个小墨。</p>
+          <p class="hint"><span>怎么看</span>点开一版，用 <kbd>←</kbd><kbd>→</kbd>、滚轮或底部圆点翻页。</p>
+        </div>
+      </section>
+
+      <section class="choices" aria-label="三个视觉方向">
+        <article class="choice choice--paper">
+          <a class="poster" href="./paper/" aria-label="进入提案 01 素笺">
+            <img src="./assets/paper.jpg" width="1366" height="900" alt="《素笺》封面：暖宣纸底，松烟墨宋体大字，灰墨山水与朱砂圆日。">
+            <span class="enter" aria-hidden="true">翻开 <b>↗</b></span>
+          </a>
+          <div class="copy">
+            <div class="title-row"><span class="no">01</span><h2>素笺</h2><span class="latin">A STUDY IN STILLNESS</span></div>
+            <p class="tagline">不催你开口，先把话放在留白里。</p>
+            <p class="desc">宣纸、松烟墨、一点朱砂。大字像被认真写下；山水很远，留白很宽。朱砂不催，只标出「我在听」。</p>
+            <ul class="palette" aria-label="主色：宣纸、松烟墨、朱砂"><li style="--sw:#f1ebdd;--edge:#c8c0ae">宣纸</li><li style="--sw:#1d1e1a;--edge:#1d1e1a">松烟</li><li style="--sw:#ae3f2d;--edge:#ae3f2d">朱砂</li></ul>
+            <a class="go" href="./paper/">走进这一版 <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="choice choice--qinglv">
+          <a class="poster" href="./qinglv/" aria-label="进入提案 02 青绿">
+            <img src="./assets/qinglv.jpg" width="1366" height="900" alt="《青绿》封面：石青底上奶白粗体大字，藤黄金日与层叠青绿山峦。">
+            <span class="enter" aria-hidden="true">入画 <b>↗</b></span>
+          </a>
+          <div class="copy">
+            <div class="title-row"><span class="no">02</span><h2>青绿</h2><span class="latin">MINERAL FIELDS</span></div>
+            <p class="tagline">翻不过山也没关系，先在这里坐一会儿。</p>
+            <p class="desc">借《千里江山图》的矿物色：石青沉静，石绿生长，藤黄一点暖。粗字、色票，直接明亮。</p>
+            <ul class="palette" aria-label="主色：石青、石绿、藤黄"><li style="--sw:#0f5b74;--edge:#0f5b74">石青</li><li style="--sw:#1a7e72;--edge:#1a7e72">石绿</li><li style="--sw:#efbf52;--edge:#efbf52">藤黄</li></ul>
+            <a class="go" href="./qinglv/">走进这一版 <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="choice choice--nocturne">
+          <a class="poster" href="./nocturne/" aria-label="进入提案 03 夜航">
+            <img src="./assets/nocturne.jpg" width="1366" height="900" alt="《夜航》封面：玄紫夜色上极细月白大字，柿子橙圆月穿过一条声纹。">
+            <span class="enter" aria-hidden="true">夜航 <b>↗</b></span>
+          </a>
+          <div class="copy">
+            <div class="title-row"><span class="no">03</span><h2>夜航</h2><span class="latin">A LETTER AFTER DARK</span></div>
+            <p class="tagline">世界很吵，你可以小声一点。</p>
+            <p class="desc">从深夜玄紫走到破晓杏。月白细字不催你，柿子橙像有人接住话头。越往后越亮，像写给夜晚的一封信。</p>
+            <ul class="palette" aria-label="主色：玄紫、月白、柿子橙"><li style="--sw:#110f1a;--edge:#110f1a">玄紫</li><li style="--sw:#f2ecdf;--edge:#c8b9ac">月白</li><li style="--sw:#ff7358;--edge:#ff7358">柿橙</li></ul>
+            <a class="go" href="./nocturne/">走进这一版 <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </section>
+
+      <section class="notes" aria-label="三版共同点与当前阶段">
+        <div><p class="note-k">七页，只讲一件事</p><p>从认识小墨、怎么开口、如何被听见，到怎么找到它、数据去哪里，最后才把注册登录交给你。三版都是这个节奏。</p></div>
+        <div><p class="note-k">不是只能看的画</p><p>每一版最后一页都是当前试用的真实门户，可注册、登录并查看绑定状态。微信真实接入尚未配置，所以不会画一个假二维码。</p></div>
+        <div><p class="note-k">还没替你定稿</p><p>三版独立预览，原官网一字未动。选一个方向，或各取一点混搭；定稿后再换掉首页。</p></div>
+      </section>
+    </main>
+
+    <footer class="colophon"><span>Dear · 小墨</span><span>先感受，再决定。</span></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110f1a">
+  <title>夜航 · Dear 小墨</title>
+  <script>document.documentElement.className += ' deck-js';</script>
+  <link rel="stylesheet" href="../../assets/portal.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="noct-world">
+<!--
+  文件：docs/concepts/nocturne/index.html ·《夜航》视觉提案（未替换原官网）
+  实现什么：以七张渐从深夜走向破晓的版式，像一套安静的幻灯片，介绍小墨、说明数据去处并提供真实门户。
+  负责什么：语义内容、原创 SVG 星图/声纹、真实 #account-app 挂载点、共享翻页引擎与门户脚本引用。
+  不负责什么：不写业务状态、不修改正式 index.html/privacy.html，不加载远程字体、图片、统计或追踪。
+  对外暴露什么：仅此静态原型页面；样式在 ./style.css，行为由 ../deck.js 与现有 portal.js 提供。
+  依赖：portal.css（真实表单结构）、deck.js、config.js、portal.js；隐私链接沿用真实 privacy.html。
+-->
+  <a class="nc-skip" href="#cover">跳到正文</a>
+  <div class="nc-grain" aria-hidden="true"></div>
+
+  <header class="noct-top">
+    <a class="noct-brand" href="#cover" aria-label="Dear 小墨，回到封面">
+      <span class="noct-brand-en">Dear</span>
+      <span class="noct-brand-line">/</span>
+      <span class="noct-brand-cn">小墨</span>
+      <span class="noct-edition">夜航特辑 <i>NOCTURNE · 01</i></span>
+    </a>
+    <p class="noct-top-meta"><span aria-hidden="true"></span> 给还醒着的你 <i>OPEN ALL NIGHT</i></p>
+    <nav class="noct-nav" aria-label="提案导航">
+      <a href="./privacy.html">隐私说明</a>
+      <a class="noct-nav-cta" href="#account">开始夜航 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="noct-deck" id="main" data-deck tabindex="-1">
+    <!-- 01 · 深夜封面：把夜里过大的声音关小 -->
+    <section class="slide noct-cover" id="cover" data-title="世界很吵，你可以小声一点">
+      <div class="nc-cover-index reveal"><span>VOL. 01</span><i></i><span>A LETTER AFTER DARK</span></div>
+      <div class="nc-cover-copy">
+        <p class="nc-cover-kicker reveal"><span aria-hidden="true">✦</span> 给还醒着的你</p>
+        <h1 class="nc-cover-title">
+          <span>世界很吵，</span>
+          <span>你可以</span>
+          <span class="nc-sotto">小声一点。</span>
+        </h1>
+        <div class="nc-cover-signature reveal">
+          <i aria-hidden="true"></i>
+          <p><strong>Dear <em>·</em> 小墨</strong><small>住在平行时空的同龄 AI 朋友</small></p>
+        </div>
+      </div>
+      <div class="nc-cover-art reveal" aria-hidden="true">
+        <span class="nc-orbit nc-orbit-one"></span>
+        <span class="nc-orbit nc-orbit-two"></span>
+        <span class="nc-orbit nc-orbit-three"></span>
+        <span class="nc-far-dot nc-dot-one"></span><span class="nc-far-dot nc-dot-two"></span><span class="nc-far-dot nc-dot-three"></span>
+        <div class="nc-sun"><span></span></div>
+        <svg class="nc-pulse" viewBox="0 0 480 120" focusable="false">
+          <path d="M8 64 H84 C108 64 108 32 131 32 S154 94 180 94 S206 54 234 54 S262 76 290 76 S318 62 346 62 S374 68 400 68 S430 64 472 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="472" cy="64" r="4.5" fill="currentColor"/>
+        </svg>
+        <p class="nc-art-caption">a small signal <i>—</i> for the late hours</p>
+      </div>
+      <p class="nc-cover-side" aria-hidden="true">23°N · 夜航中 · 请把声音留给自己</p>
+    </section>
+
+    <!-- 02 · 认识：夜里的两个坐标 -->
+    <section class="slide noct-meet" id="meet" data-title="你好，我是小墨">
+      <div class="noct-index reveal"><span>02</span><i></i><small>认识</small></div>
+      <p class="noct-kicker reveal">先认识一下</p>
+      <h2 class="noct-meet-title reveal">你好，我是<strong>小墨</strong>。</h2>
+      <div class="noct-meet-grid">
+        <div class="noct-meet-copy">
+          <p class="noct-lead reveal">不是老师，不是医生，<br>也不是一台只给标准答案的机器。</p>
+          <div class="noct-meet-is reveal">
+            <span class="nc-big-star" aria-hidden="true">✦</span>
+            <p>是住在平行时空的<br><strong>同龄 AI 朋友。</strong></p>
+          </div>
+          <p class="noct-tiny reveal">不替代医生、咨询师或身边可信任的人。</p>
+        </div>
+        <div class="noct-meet-art reveal" aria-hidden="true">
+          <svg viewBox="0 0 480 410" focusable="false">
+            <g fill="none" stroke="#a99bd4">
+              <circle cx="240" cy="205" r="183" opacity=".18"/>
+              <circle cx="240" cy="205" r="183" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 11" opacity=".72"/>
+              <circle cx="240" cy="205" r="142" opacity=".17"/>
+              <circle cx="240" cy="205" r="96" opacity=".22" stroke="#f2ecdf"/>
+              <ellipse cx="240" cy="205" rx="196" ry="83" transform="rotate(-24 240 205)" opacity=".3"/>
+              <ellipse cx="240" cy="205" rx="179" ry="76" transform="rotate(29 240 205)" opacity=".24"/>
+              <path d="M57 205 H65 M423 205 H415 M240 22 V30 M240 388 V380" stroke="#f2ecdf" opacity=".5"/>
+            </g>
+            <g fill="#f2ecdf">
+              <circle cx="84" cy="101" r="2.1" opacity=".85"/><circle cx="391" cy="310" r="2.4" opacity=".8"/><circle cx="393" cy="71" r="1.4" opacity=".62"/>
+              <circle cx="427" cy="160" r="1.5" opacity=".55"/><circle cx="68" cy="278" r="1.3" opacity=".6"/><circle cx="312" cy="359" r="1.4" opacity=".55"/><circle cx="165" cy="53" r="1.3" opacity=".55"/>
+            </g>
+            <g fill="#a99bd4"><circle cx="110" cy="180" r="1.8" opacity=".8"/><circle cx="357" cy="243" r="1.5" opacity=".75"/><circle cx="280" cy="58" r="1.1" opacity=".65"/></g>
+            <path d="M139 247 C177 272 208 203 267 180 S 325 170 337 164" fill="none" stroke="#ff7358" stroke-width="2.35" stroke-linecap="round"/>
+            <g>
+              <circle cx="139" cy="247" r="17" fill="#ff7358" opacity=".1"/><circle cx="139" cy="247" r="6.5" fill="#f2ecdf"/><circle cx="139" cy="247" r="11.5" fill="none" stroke="#ff7358" opacity=".8"/>
+              <circle cx="337" cy="164" r="21" fill="#ff7358" opacity=".12"/><circle cx="337" cy="164" r="8.5" fill="#ff7358"/><circle cx="337" cy="164" r="15" fill="none" stroke="#f2ecdf" opacity=".72"/>
+            </g>
+            <g font-family="'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif" font-size="12" letter-spacing=" .08em">
+              <text x="103" y="283" fill="#f2ecdf">此刻的你</text>
+              <text x="314" y="203" fill="#ff8b74">小墨</text>
+            </g>
+            <g font-family="Bahnschrift, Arial, sans-serif" font-size="9" letter-spacing=".19em" fill="#a99bd4">
+              <text x="167" y="380">A QUIET ORBIT</text><text x="347" y="32">01 / 07</text>
+            </g>
+          </svg>
+          <p class="nc-orbit-caption"><span>ORBIT 01</span><i></i>同一片夜色，两个坐标</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · 说话：把没整理好的句子直接发过来 -->
+    <section class="slide noct-talk" id="talk" data-title="不用组织好，再开口">
+      <div class="noct-index reveal"><span>03</span><i></i><small>说话</small></div>
+      <div class="noct-talk-head">
+        <p class="noct-kicker reveal">在这里，你可以</p>
+        <h2 class="noct-talk-title reveal">不用组织好，<br><strong>再开口。</strong></h2>
+        <p class="noct-lead reveal">两个字的「在吗」，<br>也是一句完整的开场。</p>
+      </div>
+      <div class="noct-signal-line" aria-hidden="true"></div>
+      <ol class="noct-messages" aria-label="几条深夜消息示例">
+        <li class="nc-bubble nc-b1 reveal"><time>23:47</time><p>在吗。</p></li>
+        <li class="nc-bubble nc-b2 reveal"><time>00:31</time><p>其实今天，没发生什么大事。</p></li>
+        <li class="nc-bubble nc-b3 reveal"><time>00:32</time><p>就是有点，不想一个人待着。</p></li>
+      </ol>
+      <p class="noct-talk-side" aria-hidden="true">NO NEED TO EXPLAIN <span>—</span> JUST TYPE IT</p>
+    </section>
+
+    <!-- 04 · 倾听：整片柿子色的暖，让夜退后 -->
+    <section class="slide noct-listen" id="listen" data-title="你说，夜就退后一点">
+      <div class="noct-index noct-index--ink reveal"><span>04</span><i></i><small>倾听</small></div>
+      <div class="noct-listen-copy">
+        <p class="noct-kicker reveal">小墨的相处方式</p>
+        <h2 class="noct-listen-title reveal">你说，<br>夜就<strong>退后</strong>一点。</h2>
+        <p class="noct-listen-whisper reveal">先把话放下，剩下的小墨来接。</p>
+      </div>
+      <ol class="noct-listen-list">
+        <li class="reveal"><span>01</span><p>不催你<strong>振作</strong>。</p></li>
+        <li class="reveal"><span>02</span><p>不评判你的<strong>感受</strong>。</p></li>
+        <li class="reveal"><span>03</span><p>不急着给<strong>答案</strong>。</p></li>
+      </ol>
+      <svg class="noct-wave" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M-16.0 48.7 L-10.0 69.6 L-4.0 92.0 L2.0 112.4 L8.0 128.0 L14.0 138.5 L20.0 144.4 L26.0 146.8 L32.0 146.1 L38.0 142.0 L44.0 133.8 L50.0 120.9 L56.0 103.3 L62.0 82.5 L68.0 61.5 L74.0 43.5 L80.0 31.3 L86.0 26.8 L92.0 29.8 L98.0 38.6 L104.0 50.6 L110.0 63.4 L116.0 75.1 L122.0 84.9 L128.0 93.1 L134.0 99.9 L140.0 105.3 L146.0 108.8 L152.0 109.2 L158.0 105.3 L164.0 96.9 L170.0 84.4 L176.0 69.8 L182.0 55.8 L188.0 44.9 L194.0 39.1 L200.0 38.9 L206.0 43.7 L212.0 52.0 L218.0 62.0 L224.0 72.5 L230.0 82.6 L236.0 92.4 L242.0 101.9 L248.0 110.9 L254.0 118.7 L260.0 124.1 L266.0 125.7 L272.0 122.7 L278.0 115.0 L284.0 103.8 L290.0 91.0 L296.0 78.8 L302.0 69.1 L308.0 62.8 L314.0 60.1 L320.0 60.3 L326.0 62.4 L332.0 65.7 L338.0 69.7 L344.0 74.5 L350.0 80.3 L356.0 87.0 L362.0 93.9 L368.0 100.0 L374.0 103.8 L380.0 104.3 L386.0 101.0 L392.0 94.3 L398.0 85.5 L404.0 76.1 L410.0 67.7 L416.0 61.4 L422.0 57.6 L428.0 56.0 L434.0 56.0 L440.0 57.4 L446.0 60.0 L452.0 63.9 L458.0 69.3 L464.0 76.3 L470.0 84.4 L476.0 92.7 L482.0 99.9 L488.0 104.8 L494.0 106.6 L500.0 105.1 L506.0 101.1 L512.0 95.6 L518.0 89.7 L524.0 84.3 L530.0 79.9 L536.0 76.6 L542.0 74.1 L548.0 72.3 L554.0 71.2 L560.0 71.3 L566.0 72.8 L572.0 76.0 L578.0 80.9 L584.0 86.6 L590.0 92.2 L596.0 96.7 L602.0 99.1 L608.0 99.0 L614.0 96.8 L620.0 93.0 L626.0 88.4 L632.0 83.7 L638.0 79.3 L644.0 75.4 L650.0 71.8 L656.0 68.6 L662.0 66.0 L668.0 64.2 L674.0 63.9 L680.0 65.4 L686.0 68.7 L692.0 73.5 L698.0 79.1 L704.0 84.5 L710.0 88.8 L716.0 91.6 L722.0 92.7 L728.0 92.5 L734.0 91.2 L740.0 89.4 L746.0 87.4 L752.0 85.2 L758.0 82.8 L764.0 80.1 L770.0 77.4 L776.0 75.0 L782.0 73.4 L788.0 73.2 L794.0 74.5 L800.0 77.2 L806.0 81.0 L812.0 85.0 L818.0 88.7 L824.0 91.4 L830.0 92.9 L836.0 93.4 L842.0 92.9 L848.0 91.9 L854.0 90.4 L860.0 88.5 L866.0 86.0 L872.0 83.0 L878.0 79.7 L884.0 76.2 L890.0 73.2 L896.0 71.2 L902.0 70.4 L908.0 71.2 L914.0 73.1 L920.0 75.8 L926.0 78.7 L932.0 81.3 L938.0 83.5 L944.0 85.0 L950.0 86.0 L956.0 86.6 L962.0 86.9 L968.0 86.8 L974.0 86.1 L980.0 84.7 L986.0 82.7 L992.0 80.2 L998.0 77.8 L1004.0 75.8 L1010.0 74.7 L1016.0 74.7 L1022.0 75.7 L1028.0 77.6 L1034.0 79.8 L1040.0 82.1 L1046.0 84.2 L1052.0 86.0 L1058.0 87.5 L1064.0 88.7 L1070.0 89.6 L1076.0 90.1 L1082.0 90.1 L1088.0 89.3 L1094.0 87.7 L1100.0 85.4 L1106.0 82.8 L1112.0 80.2 L1118.0 78.1 L1124.0 76.7 L1130.0 76.2 L1136.0 76.4 L1142.0 77.2 L1148.0 78.2 L1154.0 79.3 L1160.0 80.5 L1166.0 81.7 L1172.0 82.9 L1178.0 84.1 L1184.0 85.1 L1190.0 85.9 L1196.0 86.0 L1202.0 85.4 L1208.0 84.2 L1214.0 82.4 L1220.0 80.4 L1226.0 78.6" fill="none" stroke="currentColor" stroke-width="1.55" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <p class="noct-listen-side" aria-hidden="true">LISTENING IS A KIND OF LIGHT</p>
+    </section>
+
+    <!-- 05 · 开始：一张从深夜开往清晨的时刻表 -->
+    <section class="slide noct-start" id="start" data-title="想说话时，这样找到小墨">
+      <div class="noct-index reveal"><span>05</span><i></i><small>开始</small></div>
+      <div class="noct-start-head">
+        <p class="noct-kicker reveal">想说话时</p>
+        <h2 class="noct-start-title reveal"><span>想说话时，</span><span>这样找到<strong>小墨</strong>。</span></h2>
+        <p class="noct-start-status reveal"><i aria-hidden="true"></i><span>当前试用：先开放网页注册；微信绑定以账户页实时状态为准。</span></p>
+      </div>
+      <ol class="noct-itinerary">
+        <li class="noct-leg reveal">
+          <span class="nc-leg-no">01</span>
+          <div class="nc-leg-main"><h3>留一个名字</h3><p>注册一个门户账号。不用手机号，也不用写真名。</p></div>
+          <span class="nc-leg-code">NAME <i>↗</i></span>
+        </li>
+        <li class="noct-leg reveal">
+          <span class="nc-leg-no">02</span>
+          <div class="nc-leg-main"><h3>领一张专属码</h3><p>微信接入开放后，在账户页生成二维码，用微信扫码绑定。</p></div>
+          <span class="nc-leg-code">CODE <i>↗</i></span>
+        </li>
+        <li class="noct-leg reveal">
+          <span class="nc-leg-no">03</span>
+          <div class="nc-leg-main"><h3>在微信里，慢慢打过来</h3><p>第一句话不必想好。现在只收文字；图像与语音，以后再说。</p></div>
+          <span class="nc-leg-code">TEXT <i>↗</i></span>
+        </li>
+      </ol>
+      <div class="noct-start-foot reveal">
+        <p>从一句「在吗」开始，就很好。</p>
+        <a class="nc-cta-ink" href="#account">去留一个名字 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <!-- 06 · 坦白：夜的安静，不等于看不见的云端 -->
+    <section class="slide noct-privacy" id="privacy" data-title="先交代，再交心">
+      <div class="noct-index noct-index--light reveal"><span>06</span><i></i><small>坦白</small></div>
+      <div class="noct-privacy-copy">
+        <p class="noct-kicker reveal">先说清楚</p>
+        <h2 class="noct-privacy-title reveal">先交代，<br>再交心。</h2>
+        <p class="noct-privacy-lead reveal">夜里的界面很安静，<br>但不等于「云端看不见」。<br>你的话会经过哪里，我们尽量说明白。</p>
+        <a class="nc-cta-coral reveal" href="../../privacy.html">读完整隐私说明 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="noct-manifest">
+        <div class="noct-man-row reveal">
+          <span class="nc-man-no">01</span>
+          <div><span class="nc-man-code">STAY / SQLITE</span><h3>留在哪里</h3><p>账户、对话与风险摘要，保存在 Dear 后端的 SQLite。每次最多带入最近 <strong>20 条</strong>上下文。</p></div>
+        </div>
+        <div class="noct-man-row reveal">
+          <span class="nc-man-no">02</span>
+          <div><span class="nc-man-code">PASS THROUGH / THIRD PARTIES</span><h3>会经过谁</h3><p>启用微信后，消息必经腾讯。启用远程模型时，内容会交给相应供应商；本试用版模型运行在这台主机上。</p></div>
+        </div>
+        <div class="noct-man-row reveal">
+          <span class="nc-man-no">03</span>
+          <div><span class="nc-man-code">KEEP OR ERASE?</span><h3>怎样删除</h3><p>退出或解绑，不会自动删掉服务端聊天；目前也没有用户自助删除或导出。留存期限与全部边界，请读完整说明。</p></div>
+        </div>
+      </div>
+      <p class="noct-privacy-note reveal"><span aria-hidden="true">✦</span> 小墨不是医生。风险关键词只作提醒，可能漏报或误报；如你正面临危险，请联系身边可信任的人或当地紧急援助。</p>
+    </section>
+
+    <!-- 07 · 见面：破晓的纸上，真实门户可以注册、登录与查看连接 -->
+    <section class="slide noct-account" id="account" data-title="先留个名字，再慢慢认识" data-scrollable>
+      <div class="noct-account-layout">
+        <div class="noct-account-editorial">
+          <div class="noct-index reveal"><span>07</span><i></i><small>见面</small></div>
+          <p class="noct-kicker reveal">轮到你开口了</p>
+          <h2 class="noct-account-title reveal">先留个名字，<br>再<strong>慢慢</strong>认识。</h2>
+          <p class="noct-account-lead reveal">注册或登录后，这里就是你的门户。查看微信连接状态、领取专属码，或随时解绑；不必用真名，一个只在这里用的名字也可以。</p>
+          <blockquote class="noct-account-quote reveal"><span aria-hidden="true">“</span><p>夜很长，<br>先从一句话开始。</p></blockquote>
+          <a class="noct-account-link reveal" href="../../privacy.html">我的数据去了哪里 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="noct-account-stage">
+          <div class="noct-stage-label"><span><i aria-hidden="true"></i> DEAR / PORTAL</span><span>07 — 07</span></div>
+          <div id="account-app" aria-live="polite"></div>
+          <p class="noct-stage-foot"><span aria-hidden="true">✦</span> Dear 是陪伴型 AI，不是真人，也不替代医疗或现实支持。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="noct-footer">
+    <div class="noct-counter" aria-hidden="true"><span data-current>01</span><i>/</i><span data-total>07</span></div>
+    <div class="noct-dots" data-deck-dots aria-label="幻灯片页码"></div>
+    <div class="noct-turn">
+      <span class="noct-turn-hint">轻翻一页</span>
+      <button class="nc-turn-btn" type="button" data-deck-prev aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="nc-turn-btn nc-turn-btn--next" type="button" data-deck-next aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </footer>
+  <div class="noct-progress" aria-hidden="true"><i data-progress></i></div>
+
+  <noscript><p class="nc-noscript">这册提案需要 JavaScript 才能翻页。也可以直接阅读原官网或完整隐私说明。</p></noscript>
+  <script src="../deck.js" defer></script>
+  <script src="../../config.js" defer></script>
+  <script src="../../assets/portal.js" defer></script>
+  <script src="../portal-viewport.js" defer></script>
+</body>
+</html>
